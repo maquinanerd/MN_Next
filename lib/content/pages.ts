@@ -265,6 +265,18 @@ export async function editoriaView(slug: string, page: number): Promise<Editoria
   };
 }
 
+/**
+ * Whether an editoria has one published story. An empty editoria is `noindex, follow` and
+ * stays out of the categories sitemap: in 2026-12 `/videos` was indexed and submitted with
+ * nothing in it, one of the menu pages Google could pick for a sitelink. The page decides on
+ * its own list (`editoriaMetadata`), the sitemap on this; both ask the same question, and the
+ * first story brings the editoria back to both.
+ */
+export async function editoriaHasArticles(slug: string): Promise<boolean> {
+  const first = await repo().listCategory(slug, 1, { perPage: 1 });
+  return first.items.length > 0;
+}
+
 // ---------------------------------------------------------------- materia
 
 const TODOS: Record<string, string> = {
@@ -302,9 +314,15 @@ export async function materiaView(article: Article): Promise<MateriaView | null>
       ? EDITORIAS[categorySlug].assuntos.slice(1).map((label) => slugify(label))
       : [];
   const [categoryItems, latest, offers, tags, cinerie] = await Promise.all([
-    categorySlug ? optional(repo().listCategory(categorySlug, 1, { perPage: 14 }), 'related') : Promise.resolve(null),
-    optional(repo().listLatest(1, { perPage: 10 }), 'next-story'),
-    article.layout === 'offer' ? optional(repo().listOffers(1, { perPage: 6 }), 'offers') : Promise.resolve(null),
+    // `cache: 'story'`: these lists are cached as the story is, not as the listings they
+    // come from, so a publication elsewhere does not purge this page (`ListWindow.cache`).
+    categorySlug
+      ? optional(repo().listCategory(categorySlug, 1, { perPage: 14, cache: 'story' }), 'related')
+      : Promise.resolve(null),
+    optional(repo().listLatest(1, { perPage: 10, cache: 'story' }), 'next-story'),
+    article.layout === 'offer'
+      ? optional(repo().listOffers(1, { perPage: 6, cache: 'story' }), 'offers')
+      : Promise.resolve(null),
     subjectSlugs.length > 0 ? optional(repo().findTags(subjectSlugs), 'article-tags') : Promise.resolve(null),
     // The ficha is a module, never the page: Cinerie out or slow leaves the article at 200.
     article.cinerie && article.layout !== 'offer'

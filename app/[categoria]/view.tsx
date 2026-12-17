@@ -38,6 +38,8 @@ export async function editoriaMetadata(slug: string, page: number): Promise<Meta
       path: `/${view.category.slug}`,
       page,
       image: view.itens[0]?.cover ?? null,
+      // An editoria with no story yet: crawlable, not indexable (see `editoriaHasArticles`).
+      noindex: view.itens.length === 0,
     });
   } catch {
     return { title: 'Editoria não encontrada', robots: { index: false, follow: true } };

@@ -14,7 +14,9 @@ export function seoContext(): SeoContext {
     siteUrl,
     siteName: 'Máquina Nerd',
     logoUrl: '/brand/mn-logo-on-light.png',
-    sameAs: [...SOCIAL_LINKS.map((s) => s.href), 'https://cinerie.com/'],
+    // Only this publication's own profiles. The Cinerie is another site of the same network,
+    // linked from the footer; in `sameAs` it said the two were one entity.
+    sameAs: SOCIAL_LINKS.map((s) => s.href),
   };
 }
 

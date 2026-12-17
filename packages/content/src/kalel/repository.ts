@@ -188,6 +188,18 @@ export interface KalElRepositoryOptions {
   mediaUrl?: (mediaId: string) => string;
 }
 
+/**
+ * The cache a listing read goes under: the listing's own tags and window, or — for a list a
+ * story page carries (`ListWindow.cache === 'story'`) — no listing tag and the story's window.
+ */
+function listCache(
+  window: ListWindow | undefined,
+  tags: string[],
+  revalidate: number,
+): { tags: string[]; revalidate: number } {
+  return window?.cache === 'story' ? { tags: [], revalidate: REVALIDATE.article } : { tags, revalidate };
+}
+
 export class KalElContentRepository implements ContentRepository {
   readonly source = 'kalel' as const;
   private readonly transport: KalElTransport;
@@ -438,9 +450,10 @@ export class KalElContentRepository implements ContentRepository {
     query: Record<string, string | number | undefined>,
     page: number,
     window: ListWindow | undefined,
-    tags: string[],
-    revalidate: number,
+    listingTags: string[],
+    listingRevalidate: number,
   ): Promise<ListResult & { perPage: number; skip: number }> {
+    const { tags, revalidate } = listCache(window, listingTags, listingRevalidate);
     const { perPage, skip, offset } = windowOffsets(page, window);
     const base = { status: 'published', ...PUBLISHED_ORDER, ...query };
 
@@ -594,7 +607,10 @@ export class KalElContentRepository implements ContentRepository {
     const needed = offset + perPage + 1;
     if (needed > MAX_WALK_PAGES * INDEX_PAGE_SIZE) return emptyPage<ArticleSummary>(page, perPage);
     const heads = await Promise.all(
-      offerTags.map((t) => this.head({ tagId: t.id }, needed, [tagTag(t.slug)], REVALIDATE.category)),
+      offerTags.map((t) => {
+        const { tags, revalidate } = listCache(window, [tagTag(t.slug)], REVALIDATE.category);
+        return this.head({ tagId: t.id }, needed, tags, revalidate);
+      }),
     );
     const seen = new Set<string>();
     const merged: KalElArticleSummary[] = [];

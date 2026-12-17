@@ -5,6 +5,7 @@ import { ContentError } from '../../packages/content/src/errors';
 import { signWebhook } from '../../packages/content/src/security/webhook';
 import type { ArticleRelations } from '../../packages/content/src/repository';
 import type * as LibContent from '../../lib/content';
+import type * as SitemapCache from '../../lib/sitemap-cache';
 
 /**
  * Since the Kal El reads hit Next's data cache (DECISIONS §7.33), the desk and author
@@ -17,7 +18,14 @@ import type * as LibContent from '../../lib/content';
 const revalidated = vi.hoisted(() => [] as string[]);
 const relations = vi.hoisted(() => ({ current: null as ArticleRelations | 'unavailable' | null }));
 
+const staleFiles = vi.hoisted(() => [] as string[]);
+
 vi.mock('next/cache', () => ({ revalidateTag: (tag: string) => revalidated.push(tag) }));
+vi.mock('../../lib/sitemap-cache', async (importOriginal) => ({
+  ...(await importOriginal<typeof SitemapCache>()),
+  markNewestArticlesStale: () => staleFiles.push('articles-1'),
+  markCategoriesStale: () => staleFiles.push('categories-1'),
+}));
 vi.mock('../../lib/content', async (importOriginal) => ({
   ...(await importOriginal<typeof LibContent>()),
   repo: () => ({
@@ -63,6 +71,7 @@ describe('the publication webhook and the cached taxonomy', () => {
     vi.stubEnv('KAL_EL_WEBHOOK_SECRET', SECRET);
     resetEnvCache();
     revalidated.length = 0;
+    staleFiles.length = 0;
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -97,5 +106,12 @@ describe('the publication webhook and the cached taxonomy', () => {
     const tags = await deliver();
     expect(tags).toEqual(expect.arrayContaining(['category:cinema', 'home', `article:${ARTICLE_ID}`]));
     expect(tags).not.toContain('taxonomy');
+  });
+
+  it('marks the newest article file and the categories file stale', async () => {
+    // The categories file lists only editorias with a story: a desk's first story brings it back.
+    relations.current = { categories: ['videos'], tags: [], authors: [], staleTaxonomy: false };
+    await deliver();
+    expect(staleFiles).toEqual(['articles-1', 'categories-1']);
   });
 });

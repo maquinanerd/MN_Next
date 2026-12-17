@@ -181,7 +181,7 @@ export function footerProps(): SiteFooterProps {
     { rotulo: 'Newsletter', href: '/newsletter' },
   ];
 
-  const social = (network: 'facebook' | 'x' | 'instagram') => {
+  const social = (network: 'x' | 'instagram') => {
     const link = SOCIAL_LINKS.find((s) => s.network === network);
     return link ? [{ tipo: network, href: link.href, rotulo: link.label }] : [];
   };
@@ -205,7 +205,7 @@ export function footerProps(): SiteFooterProps {
         { rotulo: 'Anuncie', href: '/anuncie' },
       ],
     ],
-    redes: [...social('facebook'), ...social('x'), ...social('instagram')],
+    redes: [...social('x'), ...social('instagram')],
     aviso: `© ${new Date().getFullYear()} Máquina Nerd. O Máquina Nerd não se responsabiliza pelo conteúdo de sites externos. Parte da mesma rede do Cinerie.`,
   };
 }

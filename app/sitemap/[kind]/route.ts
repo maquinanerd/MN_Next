@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
-import type { SitemapKind } from '@mn/content';
+import { isEditoriaSlug, type SitemapEntry, type SitemapKind } from '@mn/content';
 import { urlSet } from '@mn/seo';
 
-import { discoveryCacheControl, isContentError, repo } from '../../../lib/content';
+import { discoveryCacheControl, editoriaHasArticles, isContentError, repo } from '../../../lib/content';
 import { indexableHubTags } from '../../../lib/content/tags';
 import { logger } from '../../../lib/logger';
 import { seoContext } from '../../../lib/seo-context';
@@ -81,6 +81,43 @@ async function render(kind: SitemapKind, page: number): Promise<SitemapFile | nu
   }
 
   const listed = await repo().listSitemap(kind, String(page));
+  if (kind === 'categories') return withStories(listed.entries);
   if (kind === 'articles' && listed.entries.length === 0 && page > 1) return null;
   return { body: urlSet(seoContext(), listed.entries), entries: listed.entries.length, degraded: false };
+}
+
+/** Probes in flight at once, as the repository reads (the CMS allows 600 reads a minute). */
+const PROBES_AT_ONCE = 5;
+
+/**
+ * The categories file lists only what the page serves: an editoria (any other CMS category
+ * is a 404 at `/{slug}`) with a story (an empty one is `noindex`, `editoriaHasArticles`). A
+ * sitemap must not submit what the page refuses.
+ *
+ * A probe the CMS fails keeps its editoria, as before this check, logs it and marks the file
+ * degraded, so the next request tries again in a minute instead of an hour; a category the
+ * CMS no longer has is left out, as its page is a 404. Anything else is a bug and fails the
+ * file, which keeps the last good copy (`lib/sitemap-cache.ts`).
+ */
+async function withStories(entries: SitemapEntry[]): Promise<SitemapFile> {
+  let degraded = false;
+  const probe = async (entry: SitemapEntry): Promise<SitemapEntry | null> => {
+    const slug = entry.path.replace(/^\//, '');
+    if (!isEditoriaSlug(slug)) return null;
+    try {
+      return (await editoriaHasArticles(slug)) ? entry : null;
+    } catch (err) {
+      if (isContentError(err) && err.kind === 'not_found') return null;
+      if (!isContentError(err) || err.kind !== 'unavailable') throw err;
+      degraded = true;
+      logger.warn('sitemap.category-probe-failed', { slug, correlationId: err.correlationId ?? null });
+      return entry;
+    }
+  };
+  const kept: (SitemapEntry | null)[] = [];
+  for (let i = 0; i < entries.length; i += PROBES_AT_ONCE) {
+    kept.push(...(await Promise.all(entries.slice(i, i + PROBES_AT_ONCE).map(probe))));
+  }
+  const listed = kept.filter((e): e is SitemapEntry => e !== null);
+  return { body: urlSet(seoContext(), listed), entries: listed.length, degraded };
 }

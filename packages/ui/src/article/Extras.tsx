@@ -107,15 +107,16 @@ export function RelatedInline({
 /**
  * The closing note: where to comment and the newsletter. The prototype's sentence calls
  * the newsletter "semanal" and describes its contents; neither is a fact we have, so
- * neither is said (kit rules: no invented periodicity).
+ * neither is said (kit rules: no invented periodicity). The prototype sends comments to a
+ * Facebook page; the publication has none that works (see `SOCIAL_LINKS`), so Instagram.
  */
 export function EndNotes({
-  facebook,
+  instagram,
   x,
   newsletter,
   children,
 }: {
-  facebook: string;
+  instagram: string;
   x: string;
   newsletter: string;
   children?: React.ReactNode;
@@ -123,9 +124,9 @@ export function EndNotes({
   return (
     <div className="mt-40 border-t border-line pt-32">
       <p className="m-0 text-12 leading-[1.6] text-note">
-        Se quiser comentar esta reportagem ou qualquer outra coisa que viu no Máquina Nerd, vá até a nossa página no{' '}
-        <a href={facebook} rel="noopener" className="text-(--mn-hover) underline decoration-1 underline-offset-3">
-          Facebook
+        Se quiser comentar esta reportagem ou qualquer outra coisa que viu no Máquina Nerd, fale com a gente no{' '}
+        <a href={instagram} rel="noopener" className="text-(--mn-hover) underline decoration-1 underline-offset-3">
+          Instagram
         </a>{' '}
         ou mande uma mensagem no{' '}
         <a href={x} rel="noopener" className="text-(--mn-hover) underline decoration-1 underline-offset-3">
