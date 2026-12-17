@@ -25,7 +25,7 @@ import { SOCIAL_LINKS } from '@mn/content';
 import type { MateriaView } from '../lib/content';
 import { Header } from './Chrome';
 
-const facebook = SOCIAL_LINKS.find((s) => s.network === 'facebook')?.href ?? '/';
+const instagram = SOCIAL_LINKS.find((s) => s.network === 'instagram')?.href ?? '/';
 const x = SOCIAL_LINKS.find((s) => s.network === 'x')?.href ?? '/';
 
 function PreviewNotice() {
@@ -98,7 +98,7 @@ export function ArticleView({ view, preview = false }: { view: MateriaView; prev
                   anuncio={anuncio}
                 />
                 {fichas}
-                <EndNotes facebook={facebook} x={x} newsletter="/newsletter">
+                <EndNotes instagram={instagram} x={x} newsletter="/newsletter">
                   <ShareRow titulo={materia.titulo} url={materia.url} />
                 </EndNotes>
               </article>
@@ -179,7 +179,7 @@ export function ArticleView({ view, preview = false }: { view: MateriaView; prev
                   anuncio={anuncio}
                 />
                 {fichas}
-                <EndNotes facebook={facebook} x={x} newsletter="/newsletter">
+                <EndNotes instagram={instagram} x={x} newsletter="/newsletter">
                   <ShareRow titulo={materia.titulo} url={materia.url} />
                 </EndNotes>
               </article>

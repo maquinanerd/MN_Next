@@ -50,6 +50,24 @@ function shareImage(ctx: SeoContext, article: Article) {
   return ogImage(ctx, article.cover);
 }
 
+/**
+ * The kit's "Favicon / avatar": a white square with the "M" in Montserrat Black, `#B00710`.
+ *
+ * Google Search and Google News show this icon next to every result and use it as the
+ * publication's logo; until 2026-12 both files were declared here and neither existed, so
+ * the results carried a blank globe. Google asks for a square and recommends more than 48 px,
+ * hence the 192 px PNG beside the `.ico` (16, 32 and 48 px). The Apple icon
+ * is opaque because iOS paints transparency black. All three live in `public/` and are
+ * outside the middleware matcher.
+ */
+const SITE_ICONS: NonNullable<Metadata['icons']> = {
+  icon: [
+    { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+    { url: '/brand/icon-192.png', type: 'image/png', sizes: '192x192' },
+  ],
+  apple: { url: '/brand/apple-touch-icon.png', sizes: '180x180' },
+};
+
 export function baseMetadata(ctx: SeoContext): Metadata {
   return {
     metadataBase: new URL(ctx.siteUrl),
@@ -73,7 +91,7 @@ export function baseMetadata(ctx: SeoContext): Metadata {
     },
     twitter: { card: 'summary_large_image' },
     robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
-    icons: { icon: '/favicon.ico', apple: '/brand/apple-touch-icon.png' },
+    icons: SITE_ICONS,
   };
 }
 

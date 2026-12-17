@@ -90,6 +90,17 @@ export interface ArticleRelations {
 export interface ListWindow {
   perPage?: number;
   skip?: number;
+  /**
+   * `story`: a list a story page carries beside itself — the related stories, the next
+   * story. Read under no listing's tag and cached as long as the story (`REVALIDATE.article`).
+   * Read as the listing itself, as it was until 2026-12, every publication purged every
+   * story page of its desk (the publication webhook purges `home` and the desk's tag), and
+   * the home's 60 s became every story page's window: `s-maxage=60` at the CDN, so most
+   * visits to a story found it expired. The price: a new story, or one taken down, reaches
+   * these lists within two windows — the list's and the page's, about ten minutes — instead
+   * of at the next publication.
+   */
+  cache?: 'listing' | 'story';
 }
 
 export function windowOffsets(

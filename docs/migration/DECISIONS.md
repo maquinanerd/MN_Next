@@ -1737,3 +1737,58 @@ o webhook revalida `taxonomy` quando `staleTaxonomy` vem marcado, e não no caso
 **Deploy.** Nenhuma variável nova. O cache é em memória, então o contêiner novo nasce frio como
 sempre. Depois do deploy, conferir: uma publicação do MN-Prime aparece na home na primeira visita
 seguinte; os logs `kalel.read.*` não sobem; uma matéria do acervo abre normalmente.
+
+### 7.34 Favicon, perfis da publicação, `/page/N` e editoria vazia fora do índice, e a matéria com o próprio cache (2026-12-17)
+
+Correções de código da avaliação de SEO de 14/12 (`docs/migration/SEO-AVALIACAO-2026-12-14.md`).
+
+**Favicon.** `baseMetadata` declarava `/favicon.ico` e `/brand/apple-touch-icon.png`, e nenhum dos
+dois existia: o Google mostrava um globo ao lado de cada resultado e o Google Notícias, que usa o
+favicon como logo do veículo, não tinha logo. Os arquivos seguem o "Favicon / avatar" do design
+system (quadrado branco, "M" vermelho `#B00710`), desenhado com a Montserrat do repositório no peso
+Black: `public/favicon.ico` (16, 32 e 48 px), `public/brand/icon-192.png` (o Google recomenda mais
+de 48 px) e `public/brand/apple-touch-icon.png` (180 px, opaco). `tests/unit/site-identity.test.ts`
+confere que todo ícone declarado existe e tem o tamanho que declara.
+
+**Perfis.** `instagram.com/maquinanerd` não existe; o perfil é `maquina.nerd`, o que o canal do
+YouTube indica. `facebook.com/maquinanerd` responde "conteúdo indisponível" e nenhuma outra página
+foi encontrada, então o Facebook sai de `SOCIAL_LINKS` (rodapé, JSON-LD e a nota do fim da matéria,
+que passa a mandar comentar no Instagram). O Cinerie sai do `sameAs`: é outro site da mesma rede, e
+`sameAs` afirma que é a mesma entidade. O link do rodapé para o Cinerie fica. Se o dono indicar uma
+página do Facebook ativa, ela volta como uma linha em `SOCIAL_LINKS`.
+
+**`/page/N`.** Passa a `noindex, follow`. As páginas numeradas (as da home e as das editorias
+juntas) tiveram 748 impressões e nenhum clique em 90 dias, e o Google Notícias exibia "página 5148"
+como notícia. As das editorias continuam indexáveis: são o arquivo de cada editoria.
+
+**Editoria vazia.** Uma editoria sem nenhuma matéria fica `noindex, follow` e sai de
+`sitemap/categories.xml` (`editoriaHasArticles`); em dezembro, `/videos` estava indexada e enviada
+vazia. Volta às duas coisas com a primeira matéria. Se a consulta falha, a editoria fica no sitemap,
+como antes, e o arquivo é guardado por só um minuto. O menu não muda: tirar editorias paradas do
+menu é decisão do dono.
+
+**Cache da matéria.** A matéria lia a "próxima matéria" com `listLatest` (etiqueta `home`, 60 s) e
+as relacionadas com `listCategory` (etiqueta `category:<editoria>`, 120 s). O webhook de publicação
+limpa as duas etiquetas, então cada matéria nova invalidava todas as matérias da editoria, e a
+janela da home virava a da matéria: `s-maxage=60` na Cloudflare, com 0,9 a 3,8 s de resposta quando
+vencida (medido em 14/12). As listas que a matéria carrega passam a ser lidas com `cache: 'story'`
+(`ListWindow`): sem etiqueta de listagem e com a janela da matéria (`REVALIDATE.article`, 300 s).
+Medido no Kal El falso com `next start`: a matéria responde `s-maxage=300`; home (60 s) e editoria
+(120 s) não mudam.
+
+O custo, aceito: as listas e a página vencem cada uma no seu tempo, então uma matéria nova (ou uma
+retirada do ar) chega às relacionadas das outras em até duas janelas, cerca de dez minutos, em vez
+de na publicação seguinte. Uma correção na própria matéria continua limpando a página na hora
+(etiquetas `article:*`), mas a cópia da Cloudflare dura até 300 s, contra 60 s antes; 300 s era a
+janela que a rota da matéria já declarava. O Kal El não avisa quando uma matéria sai do ar (só
+`published`, `scheduled` e `updated`), o que já valia antes.
+
+O sitemap de categorias sonda só editorias (outra categoria do CMS é 404 em `/{slug}`), cinco de
+cada vez, e marca o arquivo como degradado só quando o CMS falha, com o log
+`sitemap.category-probe-failed`. O webhook marca o arquivo como velho a cada publicação
+(`markCategoriesStale`), para a primeira matéria de uma editoria vazia não esperar a hora do
+arquivo.
+
+**Deploy.** Nenhuma variável nova. Depois do deploy: limpar na Cloudflare `/favicon.ico` e os dois
+PNGs, se a resposta 404 estiver guardada; pedir no Search Console nova leitura da home; conferir o
+`cache-control` de uma matéria.

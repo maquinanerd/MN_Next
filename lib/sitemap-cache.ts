@@ -84,3 +84,13 @@ export function sitemapPolicy(kind: SitemapKind, page: number): StorePolicy<Site
 export function markNewestArticlesStale(): void {
   sitemapFiles.markStale(NEWEST_ARTICLES);
 }
+
+/**
+ * A story was published or changed: the categories file stops being fresh too. It lists only
+ * editorias with a story (`app/sitemap/[kind]/route.ts`), so a desk's first story would
+ * otherwise wait out the file's hour to bring the desk back. Rendering it again costs one
+ * probe per editoria, each from the data cache except the desk the webhook just purged.
+ */
+export function markCategoriesStale(): void {
+  sitemapFiles.markStale(sitemapKey('categories', 1));
+}

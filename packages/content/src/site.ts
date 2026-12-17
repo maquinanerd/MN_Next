@@ -101,9 +101,18 @@ export interface SocialLink {
   label: string;
 }
 
+/**
+ * The publication's own profiles: all of them in the `sameAs` of the organization in every
+ * page's JSON-LD, which is how Google ties them to the site; X and Instagram are also the
+ * footer's icons and the article's closing note.
+ *
+ * Checked 2026-12-17. `instagram.com/maquinanerd` does not exist; the profile is
+ * `maquina.nerd`, the one the YouTube channel links to. `facebook.com/maquinanerd` shows
+ * "content unavailable" and no other page was found, so there is no Facebook entry: a link
+ * to a dead page told readers, and Google, that the publication's profile was that page.
+ */
 export const SOCIAL_LINKS: SocialLink[] = [
-  { network: 'facebook', href: 'https://www.facebook.com/maquinanerd', label: 'Máquina Nerd no Facebook' },
   { network: 'x', href: 'https://x.com/maquinanerd', label: 'Máquina Nerd no X' },
-  { network: 'instagram', href: 'https://www.instagram.com/maquinanerd', label: 'Máquina Nerd no Instagram' },
+  { network: 'instagram', href: 'https://www.instagram.com/maquina.nerd', label: 'Máquina Nerd no Instagram' },
   { network: 'youtube', href: 'https://www.youtube.com/@maquinanerd', label: 'Máquina Nerd no YouTube' },
 ];
