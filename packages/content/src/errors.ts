@@ -9,7 +9,7 @@
 export type ContentErrorKind =
   /** The CMS answered, and the thing does not exist. */
   | 'not_found'
-  /** The CMS could not be reached, timed out, or answered 5xx. */
+  /** The CMS could not be reached, timed out, answered 5xx, or 404 for an editoria's collections. */
   | 'unavailable'
   /** The CMS answered, but the payload does not satisfy the agreed schema. */
   | 'contract'

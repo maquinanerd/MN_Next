@@ -5,7 +5,7 @@ import { setContentRepository } from '@mn/content/provider';
 
 import { generateMetadata as editoriaFirstPageMetadata } from '../../app/[categoria]/page';
 import { generateMetadata as editoriaPageMetadata } from '../../app/[categoria]/page/[n]/page';
-import { editoriaMetadata } from '../../app/[categoria]/view';
+import { editoriaMetadata, loadEditoria } from '../../app/[categoria]/view';
 import { generateMetadata as latestPageMetadata } from '../../app/page/[n]/page';
 import { GET as sitemapFile } from '../../app/sitemap/[kind]/route';
 import { editoriaView, materiaView } from '../../lib/content';
@@ -107,6 +107,29 @@ describe('the numbered pages of an editoria', () => {
     const meta = await editoriaFirstPageMetadata({ params: Promise.resolve({ categoria: 'cinema' }) });
     expect(meta.robots).toMatchObject({ index: true, follow: true });
     expect(meta.alternates?.canonical).toBe('https://www.maquinanerd.com.br/cinema');
+  });
+});
+
+describe('an editoria the CMS failed to answer for', () => {
+  const first = () => editoriaFirstPageMetadata({ params: Promise.resolve({ categoria: 'cinema' }) });
+  const second = () => editoriaPageMetadata({ params: Promise.resolve({ categoria: 'cinema', n: '2' }) });
+
+  it('has no metadata and no page, rather than a `noindex` cached with one', async () => {
+    failing = new Set(['cinema']);
+    await expect(first()).rejects.toMatchObject({ kind: 'unavailable' });
+    await expect(second()).rejects.toMatchObject({ kind: 'unavailable' });
+    await expect(loadEditoria('cinema', 1)).rejects.toMatchObject({ kind: 'unavailable' });
+
+    failing = new Set();
+    broken = new Set(['cinema']);
+    await expect(first()).rejects.toThrow('a mapper bug');
+  });
+
+  it('is "não encontrada" only when the CMS says it does not exist', async () => {
+    gone = new Set(['cinema']);
+    const meta = await first();
+    expect(meta.title).toBe('Editoria não encontrada');
+    expect(meta.robots).toEqual({ index: false, follow: true });
   });
 });
 

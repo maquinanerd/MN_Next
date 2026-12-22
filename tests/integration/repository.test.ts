@@ -297,6 +297,23 @@ describe('KalElContentRepository resilience', () => {
     await expect(repo.listLatest(1)).rejects.toMatchObject({ kind: 'unavailable' });
   });
 
+  it.each(['/categories', '/articles', '/authors'])(
+    'reads a 404 for %s as the CMS out of reach, not as an editoria that does not exist',
+    async (collection) => {
+      const { repo } = repository((url) =>
+        url.pathname.endsWith(collection)
+          ? new Response('404 page not found', { status: 404 })
+          : (taxonomyRoutes(url) ?? json({ items: [ARTICLE_SUMMARY], nextCursor: null, total: 1 })),
+      );
+      await expect(repo.listCategory(CATEGORY.slug, 1)).rejects.toMatchObject({ kind: 'unavailable', status: 404 });
+    },
+  );
+
+  it('says an editoria does not exist when the CMS lists the others without it', async () => {
+    const { repo } = repository((url) => taxonomyRoutes(url) ?? json({ items: [], nextCursor: null, total: 0 }));
+    await expect(repo.listCategory('nao-existe', 1)).rejects.toMatchObject({ kind: 'not_found' });
+  });
+
   it('reports a paginated listing without inventing a total it cannot know', async () => {
     const { repo } = repository((url) => {
       const taxonomy = taxonomyRoutes(url);

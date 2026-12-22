@@ -200,6 +200,20 @@ function listCache(
   return window?.cache === 'story' ? { tags: [], revalidate: REVALIDATE.article } : { tags, revalidate };
 }
 
+/**
+ * A 404 for a whole collection is the CMS out of reach — a proxy answering for it, a wrong
+ * base URL — never an empty one, and never "no such editoria": that verdict takes a page out
+ * of the index, and belongs to a list that arrived without it.
+ */
+async function answered<T>(read: Promise<T>): Promise<T> {
+  try {
+    return await read;
+  } catch (err) {
+    if (!(err instanceof ContentError) || err.kind !== 'not_found') throw err;
+    throw ContentError.unavailable(err.message, { correlationId: err.correlationId, status: err.status, cause: err });
+  }
+}
+
 export class KalElContentRepository implements ContentRepository {
   readonly source = 'kalel' as const;
   private readonly transport: KalElTransport;
@@ -537,16 +551,12 @@ export class KalElContentRepository implements ContentRepository {
     page: number,
     window?: ListWindow,
   ): Promise<Page<ArticleSummary> & { category: Category }> {
-    const category = (await this.fetchCategories()).find((c) => c.slug === slug);
+    const category = (await answered(this.fetchCategories())).find((c) => c.slug === slug);
     if (!category) throw ContentError.notFound(`category ${slug}`);
-    const win = await this.listWindow(
-      { categoryId: category.id },
-      page,
-      window,
-      [categoryTag(slug)],
-      REVALIDATE.category,
+    const win = await answered(
+      this.listWindow({ categoryId: category.id }, page, window, [categoryTag(slug)], REVALIDATE.category),
     );
-    return { ...this.toPage(await this.summaries(win.items), page, win), category };
+    return { ...this.toPage(await answered(this.summaries(win.items)), page, win), category };
   }
 
   async listCategories(): Promise<Category[]> {
