@@ -58,6 +58,18 @@ test.describe('pages render from the CMS', () => {
     }
   });
 
+  // Here and not in the fixture suite: only this corpus has an editoria with a second page.
+  test('the second page of a desk is crawlable and not indexed; the first is indexed', async ({ page }) => {
+    const res = await page.goto('/cinema/page/2');
+    expect(res?.status()).toBe(200);
+    expect(await page.locator('main a[href^="/cinema/"]').count()).toBeGreaterThan(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/cinema\/page\/2$/);
+
+    await page.goto('/cinema');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index, follow/);
+  });
+
   test('a tag archive resolves through the taxonomy index', async ({ page }) => {
     const res = await page.goto('/tag/netflix');
     expect(res?.status()).toBe(200);

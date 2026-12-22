@@ -8,9 +8,10 @@ import { absolute, articleUrl, type SeoContext } from './graph';
  * `generateMetadata` builders.
  *
  * Never client-side tags. Two rules the news templates live or die by:
- *  - a paginated archive is canonical to *itself*; page 2 must never point at page 1,
- *    or the archive disappears from the index;
- *  - search and parameterised tag pages are `noindex, follow` - crawlable, not indexable.
+ *  - a paginated archive is canonical to *itself*; page 2 must never point at page 1, which
+ *    is a different list;
+ *  - search and the numbered pages of the home, the editorias and the tags are `noindex,
+ *    follow` - crawlable, not indexable. The route says so (`noindex`).
  */
 
 const OG_FALLBACK: Image = {
@@ -151,7 +152,7 @@ export function listingMetadata(
 ): Metadata {
   const page = opts.page ?? 1;
   const shape = opts.pagination ?? 'segment';
-  // Page 2 is canonical to page 2. Pointing it at page 1 is how an archive vanishes.
+  // Page 2 is canonical to page 2, indexed or not: page 1 is a different list.
   const canonical =
     page > 1 ? (shape === 'query' ? `${opts.path}?page=${page}` : `${opts.path}/page/${page}`) : opts.path;
   const title = page > 1 ? `${opts.title} — página ${page}` : opts.title;

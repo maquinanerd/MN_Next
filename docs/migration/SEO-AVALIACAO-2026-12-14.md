@@ -136,8 +136,9 @@ As 22.612 páginas "excluídas por noindex" são tags com poucas matérias, por 
   sobretudo no celular.
 - **Publicar mais não trouxe mais cliques.** A partir de 12/11 o site passou de cerca de 37 para 95 matérias
   por dia. As matérias com até 7 dias rendiam 246 cliques na semana de 27/10 e rendem de 175 a 202 agora.
-- **O core update de dezembro foi anunciado em 24/11 e ainda não começou**
-  ([painel oficial](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history)). Haverá oscilação.
+- **O core update de dezembro foi anunciado em 24/11 e estava em andamento na data desta avaliação**
+  ([painel oficial](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history)): começou em 02/12
+  e terminou em 18/12. _Corrigido em 22/12: a versão original dizia que ele ainda não tinha começado._
 
 **Não comemore as impressões.** A alta de dezembro vem de buscas em inglês, no computador, com zero clique
 ("western film", "dollars trilogy", "power series"): entre 10 e 13/12, 57 mil impressões no computador deram
