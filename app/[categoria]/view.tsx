@@ -13,8 +13,8 @@ import { seoContext } from '../../lib/seo-context';
 
 /**
  * Shared implementation of `/{editoria}` and `/{editoria}/page/{n}`
- * (Máquina Nerd Categorias.dc.html). Both are real, indexable URLs with their own
- * canonical — page 2 pointing at page 1 is how an archive disappears from search.
+ * (Máquina Nerd Categorias.dc.html). Both are real URLs with their own canonical; only the
+ * first is indexable (see `editoriaMetadata`).
  */
 
 export async function loadEditoria(slug: string, page: number): Promise<EditoriaView> {
@@ -38,8 +38,10 @@ export async function editoriaMetadata(slug: string, page: number): Promise<Meta
       path: `/${view.category.slug}`,
       page,
       image: view.itens[0]?.cover ?? null,
-      // An editoria with no story yet: crawlable, not indexable (see `editoriaHasArticles`).
-      noindex: view.itens.length === 0,
+      // Two crawlable, never indexed cases. A numbered page is a slice whose headlines shift
+      // with every story published: on 2026-12-22 Google's News tab listed "Cinema — notícias
+      // — página 2323" as a story. And an editoria with no story yet (`editoriaHasArticles`).
+      noindex: page > 1 || view.itens.length === 0,
     });
   } catch {
     return { title: 'Editoria não encontrada', robots: { index: false, follow: true } };

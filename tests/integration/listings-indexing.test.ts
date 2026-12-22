@@ -3,17 +3,20 @@ import { ContentError, type ContentRepository, type ListWindow } from '@mn/conte
 import { FixtureContentRepository } from '@mn/content/fixture/repository';
 import { setContentRepository } from '@mn/content/provider';
 
+import { generateMetadata as editoriaFirstPageMetadata } from '../../app/[categoria]/page';
+import { generateMetadata as editoriaPageMetadata } from '../../app/[categoria]/page/[n]/page';
 import { editoriaMetadata } from '../../app/[categoria]/view';
 import { generateMetadata as latestPageMetadata } from '../../app/page/[n]/page';
 import { GET as sitemapFile } from '../../app/sitemap/[kind]/route';
-import { materiaView } from '../../lib/content';
+import { editoriaView, materiaView } from '../../lib/content';
 import { markCategoriesStale, sitemapFiles } from '../../lib/sitemap-cache';
 
 /**
  * What the 2026-12-14 SEO review (docs/migration/SEO-AVALIACAO-2026-12-14.md) took out of the
  * index, and the cache it gave back to the story pages:
  *  - `/page/{n}` is `noindex, follow` — 748 impressions and no click in 90 days, and Google
- *    News carried "página 5148" as a story;
+ *    News carried "página 5148" as a story. `/{editoria}/page/{n}` follows since 2026-12-22,
+ *    when "Cinema — notícias — página 2323" was in the News tab the same way;
  *  - an editoria with no story is `noindex, follow` and out of the categories sitemap
  *    (`/videos` was indexed and submitted empty), and comes back with its first story;
  *  - a story page reads its related and next stories with `cache: 'story'`.
@@ -36,7 +39,10 @@ const repo = new Proxy(fixture, {
         if (failing.has(slug)) throw ContentError.unavailable(`Kal El GET /articles for ${slug} timed out`);
         if (gone.has(slug)) throw ContentError.notFound(`category ${slug}`);
         if (broken.has(slug)) throw new TypeError('a mapper bug');
-        const page = await target.listCategory(...args);
+        // The corpus has one page per editoria. Any later page answers with its first stories,
+        // so a numbered page here is full: empty, it would be `noindex` for being empty.
+        const [, number] = args;
+        const page = await (number > 1 ? target.listCategory(slug, 1) : target.listCategory(...args));
         return empty.has(slug) ? { ...page, items: [], total: 0, totalPages: 0, hasNext: false } : page;
       };
     }
@@ -85,6 +91,22 @@ describe('the numbered pages after the home', () => {
     const meta = await latestPageMetadata({ params: Promise.resolve({ n: '5148' }) });
     expect(meta.robots).toEqual({ index: false, follow: true });
     expect(meta.alternates?.canonical).toBe('https://www.maquinanerd.com.br/page/5148');
+  });
+});
+
+describe('the numbered pages of an editoria', () => {
+  it('are crawlable and never indexed, canonical to themselves', async () => {
+    expect((await editoriaView('cinema', 2)).itens.length).toBeGreaterThan(0);
+    const meta = await editoriaPageMetadata({ params: Promise.resolve({ categoria: 'cinema', n: '2' }) });
+    expect(meta.title).toBe('Cinema — notícias — página 2');
+    expect(meta.robots).toEqual({ index: false, follow: true });
+    expect(meta.alternates?.canonical).toBe('https://www.maquinanerd.com.br/cinema/page/2');
+  });
+
+  it('leave the first page in the index', async () => {
+    const meta = await editoriaFirstPageMetadata({ params: Promise.resolve({ categoria: 'cinema' }) });
+    expect(meta.robots).toMatchObject({ index: true, follow: true });
+    expect(meta.alternates?.canonical).toBe('https://www.maquinanerd.com.br/cinema');
   });
 });
 

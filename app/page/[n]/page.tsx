@@ -14,8 +14,8 @@ import { seoContext } from '../../../lib/seo-context';
  * `noindex, follow`: crawled for the links, never a result. In the 90 days to 2026-12-13 the
  * numbered listings (these and the editorias' together) had 748 impressions and no click, and
  * Google News carried "página 5148" as if it were a story: a page whose headlines shift with
- * every story published answers no search. The stories stay reachable from here, from the
- * editorias' archives — which stay indexable, they are the desks — and from the sitemaps.
+ * every story published answers no search. The editorias' numbered pages follow the same rule
+ * (`../../[categoria]/view.tsx`); the stories stay reachable from both and from the sitemaps.
  */
 export const revalidate = 120;
 

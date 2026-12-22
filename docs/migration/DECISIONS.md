@@ -1759,7 +1759,8 @@ página do Facebook ativa, ela volta como uma linha em `SOCIAL_LINKS`.
 
 **`/page/N`.** Passa a `noindex, follow`. As páginas numeradas (as da home e as das editorias
 juntas) tiveram 748 impressões e nenhum clique em 90 dias, e o Google Notícias exibia "página 5148"
-como notícia. As das editorias continuam indexáveis: são o arquivo de cada editoria.
+como notícia. As das editorias continuavam indexáveis, por serem o arquivo de cada editoria; a §7.35
+mudou isso em 22/12.
 
 **Editoria vazia.** Uma editoria sem nenhuma matéria fica `noindex, follow` e sai de
 `sitemap/categories.xml` (`editoriaHasArticles`); em dezembro, `/videos` estava indexada e enviada
@@ -1792,3 +1793,24 @@ arquivo.
 **Deploy.** Nenhuma variável nova. Depois do deploy: limpar na Cloudflare `/favicon.ico` e os dois
 PNGs, se a resposta 404 estiver guardada; pedir no Search Console nova leitura da home; conferir o
 `cache-control` de uma matéria.
+
+### 7.35 As páginas numeradas das editorias também saem do índice (2026-12-22)
+
+A §7.34 tirou do índice `/page/N` e manteve `/{editoria}/page/N`. Nas buscas de 22/12, as que ficaram
+ocupavam lugar de matéria do mesmo jeito: na aba Notícias, "Cinema — notícias — página 2323" e "Séries
+e TV — notícias — página 1838" estavam entre os dez primeiros resultados do site, e a primeira também
+no Google Notícias. O prejuízo medido é pequeno: de 22/09 a 21/12, cerca de 86 impressões e nenhum
+clique na busca. O motivo da mudança é o lugar que elas tomam, não o tráfego.
+
+`editoriaMetadata` passa a devolver `noindex, follow` da página 2 em diante. A primeira página de cada
+editoria continua indexável, e todas mantêm a canônica própria: a página 2 é outra lista, não uma cópia
+da 1. A regra fica igual na home, nas editorias e nas tags. `/autor/{slug}?page=N` e `/ofertas?page=N`
+continuam indexáveis: não apareceram nas buscas e ficaram fora desta mudança.
+
+O acervo não depende dessas páginas para ser encontrado: os dez sitemaps de matérias listam 46.920
+endereços (contados em 22/12). Isso importa porque o Google pode deixar de seguir, com o tempo, os links
+de uma página `noindex`. O `robots.txt` não bloqueia `/page/`, e não deve: bloqueada, a página não é
+relida e o `noindex` nunca é visto.
+
+As que já estão no índice saem quando o Google as reler, sem data. Nenhuma variável nova, nenhuma
+limpeza de cache: a página numerada fica guardada por 120 s.
