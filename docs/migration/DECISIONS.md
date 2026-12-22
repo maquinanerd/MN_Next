@@ -1814,3 +1814,37 @@ relida e o `noindex` nunca é visto.
 
 As que já estão no índice saem quando o Google as reler, sem data. Nenhuma variável nova, nenhuma
 limpeza de cache: a página numerada fica guardada por 120 s.
+
+### 7.36 Falha passageira do Kal El não tira mais uma editoria do índice (2026-12-22)
+
+`editoriaMetadata` tinha um `catch` sem condição: qualquer erro do CMS virava o título "Editoria não
+encontrada" com `noindex`. Os metadados e o corpo da página liam o CMS cada um por si, então a leitura
+dos metadados podia falhar e a do corpo passar. A página saía inteira, com 200, e ficava guardada por
+120 s com o `noindex`, mesmo com o CMS já de volta. Achado na revisão da §7.35; não foi visto em
+produção.
+
+Reproduzido com `next start` e o Kal El falso atrás de um intermediário que responde 503 por 200 ms
+logo depois do webhook de publicação, que limpa a página da editoria. Em 40 vezes, `/cinema`:
+
+| Resposta                                 | Antes | Depois |
+| ---------------------------------------- | ----- | ------ |
+| 200 com `noindex`, guardada em cache     | 7     | 0      |
+| 200 correta                              | 9     | 16     |
+| 500, sem cache; a visita seguinte dá 200 | 24    | 24     |
+
+Três mudanças:
+
+- só `not_found` vira "Editoria não encontrada"; o resto é relançado, como `loadEditoria` já fazia;
+- metadados e corpo dividem uma leitura por renderização (`cache()` do React), para que um não falhe
+  sem o outro. Sem isso, relançar o erro trocaria os `noindex` por mais respostas 500;
+- `listCategory` lê um 404 de coleção (`/categories`, `/articles`, `/authors`) como CMS indisponível.
+  "Não existe" só vale quando a lista de editorias chega e a editoria não está nela.
+
+Com o CMS fora na hora da atualização por tempo, a cópia boa continua no ar e a página se atualiza
+sozinha quando ele volta (conferido com 28 leituras recusadas). Depois de uma publicação não há cópia
+boa: o webhook a apagou, e a falha é um 500 que não fica guardado. Já era assim quando o corpo falhava,
+e para o índice um 500 passageiro é melhor que um `noindex`: o Google volta depois, em vez de tirar a
+página.
+
+O `next build` já falhava se o corpo de uma editoria falhasse; agora falha também se só os metadados
+falharem, em vez de publicar a editoria com `noindex`.

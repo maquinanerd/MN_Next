@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -17,9 +18,16 @@ import { seoContext } from '../../lib/seo-context';
  * first is indexable (see `editoriaMetadata`).
  */
 
+/**
+ * One read per render, shared by the metadata and the body (`cache()`). Reading apart, they
+ * could disagree: the metadata's read failed, the body's got through, and the page was cached
+ * whole with the metadata of a page that does not exist.
+ */
+const readEditoria = cache(editoriaView);
+
 export async function loadEditoria(slug: string, page: number): Promise<EditoriaView> {
   try {
-    const view = await editoriaView(slug, page);
+    const view = await readEditoria(slug, page);
     // A page past the end is a 404, not an empty archive page competing in search.
     if (page > 1 && view.lista.length === 0) notFound();
     return view;
@@ -31,7 +39,7 @@ export async function loadEditoria(slug: string, page: number): Promise<Editoria
 
 export async function editoriaMetadata(slug: string, page: number): Promise<Metadata> {
   try {
-    const view = await editoriaView(slug, page);
+    const view = await readEditoria(slug, page);
     return listingMetadata(seoContext(), {
       title: `${view.editoria.nome} — notícias`,
       description: view.category.description || `Tudo sobre ${view.editoria.nome} no Máquina Nerd.`,
@@ -43,8 +51,15 @@ export async function editoriaMetadata(slug: string, page: number): Promise<Meta
       // — página 2323" as a story. And an editoria with no story yet (`editoriaHasArticles`).
       noindex: page > 1 || view.itens.length === 0,
     });
-  } catch {
-    return { title: 'Editoria não encontrada', robots: { index: false, follow: true } };
+  } catch (err) {
+    // Only the CMS saying the editoria is not there. Any other failure is thrown, and the
+    // render with it: Next keeps the copy it had, or — none yet, or purged by a publication —
+    // answers a 500 it does not cache. A `noindex` returned here is cached with the page, and
+    // takes the editoria out of the index.
+    if (isContentError(err) && err.kind === 'not_found') {
+      return { title: 'Editoria não encontrada', robots: { index: false, follow: true } };
+    }
+    throw err;
   }
 }
 
