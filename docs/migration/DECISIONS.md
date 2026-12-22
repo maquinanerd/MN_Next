@@ -1829,16 +1829,16 @@ logo depois do webhook de publicação, que limpa a página da editoria. Em 40 v
 | Resposta                                 | Antes | Depois |
 | ---------------------------------------- | ----- | ------ |
 | 200 com `noindex`, guardada em cache     | 7     | 0      |
-| 200 correta                              | 9     | 16     |
-| 500, sem cache; a visita seguinte dá 200 | 24    | 24     |
+| 200 correta                              | 9     | 14     |
+| 500, sem cache; a visita seguinte dá 200 | 24    | 26     |
 
 Três mudanças:
 
 - só `not_found` vira "Editoria não encontrada"; o resto é relançado, como `loadEditoria` já fazia;
 - metadados e corpo dividem uma leitura por renderização (`cache()` do React), para que um não falhe
   sem o outro. Sem isso, relançar o erro trocaria os `noindex` por mais respostas 500;
-- `listCategory` lê um 404 de coleção (`/categories`, `/articles`, `/authors`) como CMS indisponível.
-  "Não existe" só vale quando a lista de editorias chega e a editoria não está nela.
+- `listCategory` lê um 404 de coleção (`/categories`, `/articles`, `/authors`, `/tags`, `/media`) como
+  CMS indisponível. "Não existe" só vale quando a lista de editorias chega e a editoria não está nela.
 
 Com o CMS fora na hora da atualização por tempo, a cópia boa continua no ar e a página se atualiza
 sozinha quando ele volta (conferido com 28 leituras recusadas). Depois de uma publicação não há cópia
@@ -1846,5 +1846,9 @@ boa: o webhook a apagou, e a falha é um 500 que não fica guardado. Já era ass
 e para o índice um 500 passageiro é melhor que um `noindex`: o Google volta depois, em vez de tirar a
 página.
 
-O `next build` já falhava se o corpo de uma editoria falhasse; agora falha também se só os metadados
-falharem, em vez de publicar a editoria com `noindex`.
+O `next build` já falhava se o corpo de uma editoria falhasse. Metadados e corpo dependem agora da
+mesma leitura: se ela falhar, o build falha, em vez de publicar a editoria com `noindex`.
+
+**Fora desta mudança.** `/{editoria}/{slug}` e `/ofertas/{slug}` têm o mesmo `catch`. Na mesma medida, a
+matéria ficou guardada como "Matéria não encontrada", `noindex, nofollow`, em 11 de 40 vezes, por 300 s.
+A correção ali precisa também tratar o 404 de coleção em `getArticleBySlug`, que hoje vira `null`.
