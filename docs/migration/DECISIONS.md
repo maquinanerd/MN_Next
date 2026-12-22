@@ -1851,4 +1851,51 @@ mesma leitura: se ela falhar, o build falha, em vez de publicar a editoria com `
 
 **Fora desta mudança.** `/{editoria}/{slug}` e `/ofertas/{slug}` têm o mesmo `catch`. Na mesma medida, a
 matéria ficou guardada como "Matéria não encontrada", `noindex, nofollow`, em 11 de 40 vezes, por 300 s.
-A correção ali precisa também tratar o 404 de coleção em `getArticleBySlug`, que hoje vira `null`.
+A correção ali precisa também tratar o 404 de coleção em `getArticleBySlug`, que hoje vira `null`. Feita
+na §7.37.
+
+### 7.37 Falha passageira do Kal El não tira mais uma matéria ou oferta do índice (2026-12-22)
+
+O defeito da §7.36 nas matérias e nas ofertas: `generateMetadata` trocava qualquer erro do CMS por
+"Matéria não encontrada", `noindex, nofollow`. Na matéria a resposta ficava guardada por 300 s, e o risco
+era maior logo depois de uma publicação, quando o webhook apaga a cópia boa. Não foi visto em
+produção.
+
+Mesma medida da §7.36: `next start`, Kal El falso, intermediário que falha por 200 ms logo depois do
+webhook.
+
+| Página e falha                | Resposta                             | Antes    | Depois   |
+| ----------------------------- | ------------------------------------ | -------- | -------- |
+| Matéria, 503                  | "não encontrada", guardada por 300 s | 7 de 40  | 0 de 40  |
+|                               | correta                              | 25 de 40 | 28 de 40 |
+|                               | 500, sem cache                       | 8 de 40  | 12 de 40 |
+| Oferta, 503                   | "não encontrada", só naquela visita  | 11 de 40 | 0 de 40  |
+|                               | correta                              | 15 de 40 | 25 de 40 |
+|                               | 500, sem cache                       | 14 de 40 | 15 de 40 |
+| Matéria, 404 do intermediário | 404 guardado por 300 s               | 1 de 10  | 0 de 25  |
+
+Quatro mudanças:
+
+- matéria e oferta leem por `readStory` (`lib/story.ts`), uma leitura por renderização, dividida entre os
+  metadados e o corpo;
+- o `catch` dos metadados saiu: só a matéria que o CMS diz não existir é "não encontrada";
+- `getArticleBySlug` lê um 404 de coleção (`/articles`, `/categories`, `/authors`, `/tags`, `/media`) como
+  CMS indisponível, como `listCategory`;
+- um 404 em `/articles/{id}` só apaga a matéria quando traz o erro do próprio Kal El
+  (`{ "error": { "code": "NOT_FOUND" … } }`). O Traefik responde `404 page not found`, em texto, quando não
+  há contêiner para o endereço, e a leitura por id pode cair ali sozinha: o aviso ao IndexNow, feito logo
+  depois do webhook, deixa a lista por slug já em cache. Esse 404 agora sai no log como `kalel.read.error`.
+
+Com a cópia guardada vencida e o CMS fora (20 leituras recusadas), cinco matérias continuaram no ar e no
+índice, e seguiram certas depois da volta dele.
+
+**Fora desta mudança.**
+
+- `/ofertas/{slug}` não tem `generateStaticParams`, então o `revalidate = 300` da página não vale: ela é
+  montada a cada visita, com `Cache-Control: private, no-store`. Por isso o `noindex` dela não ficava
+  guardado. As leituras do CMS continuam em cache.
+- `/autor/{slug}` e `/tag/{slug}` têm um `catch` parecido nos metadados. Também são montadas a cada visita,
+  e o erro vale só para aquela resposta.
+- Uma matéria em editoria que o cache de categorias ainda não conhece fica sem endereço e responde 404 por
+  até 300 s. Só acontece com editoria recém-criada e com o webhook falhando ao ler as relações da matéria
+  (§7.33).

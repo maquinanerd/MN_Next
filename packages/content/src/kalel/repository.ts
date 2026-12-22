@@ -202,16 +202,20 @@ function listCache(
 
 /**
  * A 404 for a whole collection is the CMS out of reach — a proxy answering for it, a wrong
- * base URL — never an empty one, and never "no such editoria": that verdict takes a page out
- * of the index, and belongs to a list that arrived without it.
+ * base URL — never an empty one, and never "no such editoria" or "no such story": that
+ * verdict takes a page out of the index, and belongs to a list that arrived without it.
  */
 async function answered<T>(read: Promise<T>): Promise<T> {
   try {
     return await read;
   } catch (err) {
-    if (!(err instanceof ContentError) || err.kind !== 'not_found') throw err;
-    throw ContentError.unavailable(err.message, { correlationId: err.correlationId, status: err.status, cause: err });
+    throw err instanceof ContentError && err.kind === 'not_found' ? outOfReach(err) : err;
   }
+}
+
+/** A 404 that says nothing about what was asked for. */
+function outOfReach(err: ContentError): ContentError {
+  return ContentError.unavailable(err.message, { correlationId: err.correlationId, status: err.status, cause: err });
 }
 
 export class KalElContentRepository implements ContentRepository {
@@ -730,16 +734,20 @@ export class KalElContentRepository implements ContentRepository {
         ...(options?.preview ? { noStore: true as const } : { tags: [articleTag(id)], revalidate: REVALIDATE.article }),
       });
       if (!options?.preview && dto.status !== 'published') return null;
-      return mapArticle(dto, await this.contextFor(needsOfArticle(dto)))?.article ?? null;
+      // `answered`: the 404 below is the story's own, never its categories' or its media's.
+      return mapArticle(dto, await answered(this.contextFor(needsOfArticle(dto))))?.article ?? null;
     } catch (err) {
-      if (err instanceof ContentError && err.kind === 'not_found') return null;
-      throw err;
+      if (!(err instanceof ContentError) || err.kind !== 'not_found') throw err;
+      // Kal El's own 404 is the story gone. Without its error body, a proxy answered — Traefik's
+      // "404 page not found" while the container is swapped — and the story may well be there.
+      if (err.detail === undefined) throw outOfReach(err);
+      return null;
     }
   }
 
   async getArticleBySlug(slug: string, options?: ReadOptions): Promise<Article | null> {
     if (!isValidSlug(slug)) return null;
-    const id = await this.resolveIdBySlug(slug, options);
+    const id = await answered(this.resolveIdBySlug(slug, options));
     if (!id) return null;
     return this.getArticleById(id, options);
   }

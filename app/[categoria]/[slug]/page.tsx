@@ -6,9 +6,9 @@ import { JsonLd, articleMetadata, articleNode, breadcrumbNode, buildGraph, revie
 import { ArticleView } from '../../../components/ArticleView';
 import { Moved } from '../../../components/Moved';
 import { materiaView, repo } from '../../../lib/content';
-import { previewAllows } from '../../../lib/preview';
 import { safeInternalPath } from '../../../lib/redirects';
 import { seoContext } from '../../../lib/seo-context';
+import { readStory } from '../../../lib/story';
 
 /**
  * Article at `/{editoria}/{slug}` — the standard and overlay compositions. Offer pages
@@ -46,22 +46,16 @@ export async function generateStaticParams(): Promise<Params[]> {
   }
 }
 
-/**
- * Loads the article — in preview only when the signed grant names this exact slug.
- * `draftMode()` alone is a global switch and would turn one token into a key to every
- * unpublished slug a visitor can guess.
- */
 async function load(params: Params) {
   const categoria = safeSlugParam(params.categoria);
   const slug = safeSlugParam(params.slug);
   if (!categoria || !slug || RESERVED_SEGMENTS.has(categoria)) return { article: null, preview: false, requested: '' };
-  const preview = await previewAllows(slug);
-  const article = await repo().getArticleBySlug(slug, preview ? { preview: true } : undefined);
-  return { article, preview, requested: `/${categoria}/${slug}` };
+  return { ...(await readStory(slug)), requested: `/${categoria}/${slug}` };
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const loaded = await load(await params).catch(() => ({ article: null, preview: false }));
+  // No `catch`: only a story the CMS says is not there is "não encontrada" (`readStory`).
+  const loaded = await load(await params);
   if (!loaded.article) return { title: 'Matéria não encontrada', robots: { index: false, follow: false } };
   const meta = articleMetadata(seoContext(), loaded.article);
   // A preview is never indexable, whatever the article's own SEO says.

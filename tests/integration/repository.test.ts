@@ -23,6 +23,10 @@ function json(data: unknown): Response {
   return new Response(JSON.stringify({ data }), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
+const KAL_EL_NOT_FOUND = JSON.stringify({ error: { code: 'NOT_FOUND', message: 'not found' } });
+/** What Traefik answers while it has no container for the CMS. */
+const PROXY_NOT_FOUND = '404 page not found';
+
 function taxonomyRoutes(url: URL): Response | null {
   if (url.pathname.endsWith('/categories')) return json([CATEGORY]);
   if (url.pathname.endsWith('/tags')) return json([TAG]);
@@ -34,14 +38,16 @@ function taxonomyRoutes(url: URL): Response | null {
 
 function repository(handler: Handler) {
   const fetchImpl = stubCms(handler);
+  const logs: string[] = [];
   const transport = new KalElTransport({
     baseUrl: 'https://cms.example.com',
     token: 'ke_st.testtokenvalue000000000',
     siteId: SITE_ID,
     timeoutMs: 500,
     fetchImpl: fetchImpl as unknown as typeof fetch,
+    onLog: (line) => logs.push(line),
   });
-  return { repo: new KalElContentRepository({ transport }), fetchImpl };
+  return { repo: new KalElContentRepository({ transport }), fetchImpl, logs };
 }
 
 describe('KalElContentRepository article resolution', () => {
@@ -312,6 +318,48 @@ describe('KalElContentRepository resilience', () => {
   it('says an editoria does not exist when the CMS lists the others without it', async () => {
     const { repo } = repository((url) => taxonomyRoutes(url) ?? json({ items: [], nextCursor: null, total: 0 }));
     await expect(repo.listCategory('nao-existe', 1)).rejects.toMatchObject({ kind: 'not_found' });
+  });
+
+  it.each(
+    ['/articles', '/categories', '/tags', '/authors', '/media'].flatMap((collection) => [
+      { collection, from: "Kal El's own", body: KAL_EL_NOT_FOUND },
+      { collection, from: "a proxy's", body: PROXY_NOT_FOUND },
+    ]),
+  )(
+    'reads $from 404 for $collection as the CMS out of reach, not as a story that does not exist',
+    async ({ collection, body }) => {
+      const { repo } = repository((url) => {
+        if (url.pathname.endsWith(collection)) return new Response(body, { status: 404 });
+        const taxonomy = taxonomyRoutes(url);
+        if (taxonomy) return taxonomy;
+        if (url.pathname.endsWith('/articles')) return json({ items: [ARTICLE_SUMMARY], nextCursor: null });
+        return json(ARTICLE);
+      });
+      await expect(repo.getArticleBySlug(ARTICLE_SUMMARY.slug)).rejects.toMatchObject({
+        kind: 'unavailable',
+        status: 404,
+      });
+    },
+  );
+
+  it("says a story does not exist on Kal El's own 404, not on a proxy's", async () => {
+    let notFound = KAL_EL_NOT_FOUND;
+    const { repo, logs } = repository((url) => {
+      const taxonomy = taxonomyRoutes(url);
+      if (taxonomy) return taxonomy;
+      if (url.pathname.endsWith('/articles')) return json({ items: [ARTICLE_SUMMARY], nextCursor: null });
+      return new Response(notFound, { status: 404 });
+    });
+    expect(await repo.getArticleBySlug(ARTICLE_SUMMARY.slug)).toBeNull();
+    expect(logs).toEqual([]);
+
+    notFound = PROXY_NOT_FOUND;
+    await expect(repo.getArticleBySlug(ARTICLE_SUMMARY.slug)).rejects.toMatchObject({
+      kind: 'unavailable',
+      status: 404,
+    });
+    // The operator's signal that the CMS is out (docs/migration/RUNBOOK.md).
+    expect(logs).toEqual(['kalel.read.error']);
   });
 
   it('reports a paginated listing without inventing a total it cannot know', async () => {

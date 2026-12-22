@@ -279,7 +279,12 @@ export class KalElTransport {
           }),
         );
 
-        if (res.status === 404) throw ContentError.notFound(req.path, correlationId);
+        if (res.status === 404) {
+          const detail = await bounded(this.ownError(res));
+          // Not Kal El's: something in front of it answered, which is an outage, not an absence.
+          if (detail === undefined) this.onLog('kalel.read.error', { correlationId, path: req.path, status: 404 });
+          throw ContentError.notFound(req.path, correlationId, detail);
+        }
         if (res.status === 401 || res.status === 403) {
           throw new ContentError('unauthorized', 'Kal El rejected the service credential', {
             correlationId,
@@ -445,6 +450,16 @@ export class KalElTransport {
       cache: 'no-store',
       ...(signal ? { signal } : {}),
     });
+  }
+
+  /** Kal El's own error; undefined when a proxy's page, or nothing readable, came in its place. */
+  private async ownError(res: Response): Promise<string | undefined> {
+    try {
+      const parsed = kalelErrorSchema.safeParse(await res.json());
+      return parsed.success ? `${parsed.data.error.code}: ${parsed.data.error.message}` : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /** Never returns raw upstream text into an exception message unredacted. */
