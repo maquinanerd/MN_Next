@@ -5,10 +5,10 @@ import { JsonLd, articleMetadata, articleNode, breadcrumbNode, buildGraph } from
 
 import { ArticleView } from '../../../components/ArticleView';
 import { Moved } from '../../../components/Moved';
-import { materiaView, repo } from '../../../lib/content';
-import { previewAllows } from '../../../lib/preview';
+import { materiaView } from '../../../lib/content';
 import { safeInternalPath } from '../../../lib/redirects';
 import { seoContext } from '../../../lib/seo-context';
+import { readStory } from '../../../lib/story';
 
 /**
  * Offer page at `/ofertas/{slug}` (Máquina Nerd Notícias Publi.dc.html). An article that
@@ -21,14 +21,12 @@ type Params = { slug: string };
 
 async function load(params: Params) {
   const slug = safeSlugParam(params.slug);
-  if (!slug) return { article: null, preview: false };
-  const preview = await previewAllows(slug);
-  const article = await repo().getArticleBySlug(slug, preview ? { preview: true } : undefined);
-  return { article, preview };
+  return slug ? readStory(slug) : { article: null, preview: false };
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const loaded = await load(await params).catch(() => ({ article: null, preview: false }));
+  // No `catch`: only an offer the CMS says is not there is "não encontrada" (`readStory`).
+  const loaded = await load(await params);
   if (!loaded.article || loaded.article.layout !== 'offer') {
     return { title: 'Oferta não encontrada', robots: { index: false, follow: false } };
   }

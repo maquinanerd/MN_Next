@@ -9,7 +9,7 @@
 export type ContentErrorKind =
   /** The CMS answered, and the thing does not exist. */
   | 'not_found'
-  /** The CMS could not be reached, timed out, answered 5xx, or 404 for an editoria's collections. */
+  /** The CMS could not be reached, timed out, answered 5xx, or a 404 that is not about what was asked for. */
   | 'unavailable'
   /** The CMS answered, but the payload does not satisfy the agreed schema. */
   | 'contract'
@@ -37,8 +37,9 @@ export class ContentError extends Error {
     this.detail = options.detail;
   }
 
-  static notFound(what: string, correlationId?: string): ContentError {
-    return new ContentError('not_found', `${what} not found`, { correlationId, status: 404 });
+  /** `detail` is the CMS's own error. A Kal El read without one was answered by something in front of it. */
+  static notFound(what: string, correlationId?: string, detail?: string): ContentError {
+    return new ContentError('not_found', `${what} not found`, { correlationId, status: 404, detail });
   }
 
   static unavailable(message: string, options: { correlationId?: string; status?: number; cause?: unknown } = {}) {
