@@ -1786,7 +1786,7 @@ janela que a rota da matéria já declarava. O Kal El não avisa quando uma mat�
 
 O sitemap de categorias sonda só editorias (outra categoria do CMS é 404 em `/{slug}`), cinco de
 cada vez, e marca o arquivo como degradado só quando o CMS falha, com o log
-`sitemap.category-probe-failed`. O webhook marca o arquivo como velho a cada publicação
+`sitemap.probe-failed`. O webhook marca o arquivo como velho a cada publicação
 (`markCategoriesStale`), para a primeira matéria de uma editoria vazia não esperar a hora do
 arquivo.
 
@@ -1891,11 +1891,92 @@ Com a cópia guardada vencida e o CMS fora (20 leituras recusadas), cinco matér
 
 **Fora desta mudança.**
 
-- `/ofertas/{slug}` não tem `generateStaticParams`, então o `revalidate = 300` da página não vale: ela é
+- `/ofertas/{slug}` não tem `generateStaticParams` (ganhou na §7.39), então o `revalidate = 300` da página não vale: ela é
   montada a cada visita, com `Cache-Control: private, no-store`. Por isso o `noindex` dela não ficava
   guardado. As leituras do CMS continuam em cache.
-- `/autor/{slug}` e `/tag/{slug}` têm um `catch` parecido nos metadados. Também são montadas a cada visita,
+- `/autor/{slug}` e `/tag/{slug}` têm um `catch` parecido nos metadados (corrigido na §7.38). Também são montadas a cada visita,
   e o erro vale só para aquela resposta.
 - Uma matéria em editoria que o cache de categorias ainda não conhece fica sem endereço e responde 404 por
   até 300 s. Só acontece com editoria recém-criada e com o webhook falhando ao ler as relações da matéria
   (§7.33).
+
+### 7.38 Falha passageira do Kal El não apaga mais tag, autor, endereço antigo, sitemap nem feed (2026-12-22)
+
+O resto do defeito das §7.36 e §7.37, nos lugares em que uma falha curta do CMS ainda virava uma
+resposta definitiva. Mesma medida: `next start`, Kal El falso, intermediário que falha logo depois do
+webhook — 200 ms nas páginas, 900 ms nos arquivos.
+
+| Página e falha                         | Resposta                                             | Antes    | Depois   |
+| -------------------------------------- | ---------------------------------------------------- | -------- | -------- |
+| Tag, 503                               | "não encontrada", 200 com `noindex`                  | 3 de 25  | 0 de 25  |
+|                                        | correta                                              | 11 de 25 | 21 de 25 |
+|                                        | 500, só naquela visita                               | 11 de 25 | 4 de 25  |
+| Autor, 503                             | "não encontrado", 200 com `noindex`                  | 3 de 25  | 0 de 25  |
+|                                        | correta                                              | 10 de 25 | 14 de 25 |
+|                                        | 500, só naquela visita                               | 12 de 25 | 11 de 25 |
+| Endereço antigo, 503                   | 404                                                  | 5 de 15  | 0 de 15  |
+| Endereço antigo, 404 do intermediário  | 404                                                  | 13 de 15 | 0 de 15  |
+| `/news-sitemap.xml` e `/feed.xml`, 503 | vazio com 200, e vazio também depois da volta do CMS | 16 de 16 | 0 de 16  |
+| Os três arquivos, 404 do intermediário | 500                                                  | 24 de 24 | 0 de 24  |
+
+A divisão entre "correta" e 500 depende de onde a falha cai na renderização e varia de uma rodada para
+outra; o que a correção garante é o zero da primeira linha de cada caso. Com o 404 do intermediário, tag e
+autor respondem 500 antes e depois. `/sitemap.xml` com 503 respondia o índice com um arquivo de matérias
+só: no corpus de teste é o índice inteiro, em produção seriam 5 de 14.
+
+O pior caso era o dos arquivos. Eles eram rotas ISR: a publicação apaga a cópia, a leitura seguinte
+falha, e `discovery()` respondia um documento vazio com 200, que o Next guardava pelo `revalidate` da
+rota. O `s-maxage` de 60 s da resposta degradada não encurtava esse prazo.
+
+- **Uma leitura de coleção nunca é "não encontrada"** (`list`, em `kalel/repository.ts`). O 404 de
+  `/articles`, `/tags`, `/categories`, `/authors` ou `/media` é CMS fora do ar, venha de quem vier; a
+  regra que a §7.37 aplicou à matéria agora vale para todas as leituras. A imagem segue a regra da
+  matéria: só some com o erro do próprio Kal El.
+- **Tag e autor** leem por `lib/archives.ts`, uma leitura por renderização dividida entre metadados e
+  corpo, sem `catch`.
+- **Endereço antigo**: a falha é relançada (500 naquela visita) em vez de virar `null`, que é 404.
+- **`/sitemap.xml`, `/news-sitemap.xml` e `/feed.xml`** guardam em memória a última resposta boa do CMS
+  (`lib/discovery-files.ts`, sobre o `stale-cache` dos sitemaps filhos). A publicação expira os três, e o
+  pedido seguinte espera a lista nova; se o CMS falhar, sai a cópia. Sem cópia, 503 com `Retry-After`. O
+  news-sitemap guarda as matérias, não o XML: a janela de 48 h vale a cada pedido, com cópia ou sem.
+- `dynamic = 'force-dynamic'` nas três é necessário: o Next monta `/sitemap.xml` no build só pelo nome.
+- **A lista de matérias desses três vem sempre do Kal El** (`FreshRead`), sem o cache de dados do Next. Numa
+  rota montada a cada pedido, esse cache entrega a lista vencida e renova por trás; a matéria despublicada,
+  que não gera webhook, ficaria no feed por mais uma janela inteira. Tags, autores e imagens seguem em cache.
+- **Uma publicação alcança a leitura que já estava em andamento** (`change`, em `stale-cache.ts`). Antes, com
+  duas publicações seguidas, a lista lida entre as duas era guardada como nova, e a segunda matéria ficava
+  fora do news-sitemap por 5 minutos e do feed por 15. Vale também para os sitemaps de matérias, onde a
+  leitura leva segundos. Os dois casos vieram da revisão independente e têm teste.
+- As respostas 502 e 503 de `/media` saem com `no-store`, porque a Cloudflare guardava o erro.
+
+**O que se perde.** A cópia vive na memória do processo: depois de um deploy, com o CMS fora, os três
+respondem 503 até ele voltar. É o certo para um robô, que volta depois.
+
+### 7.39 Endereços antigos, busca e dados das páginas (2026-12-22)
+
+Do [diagnóstico do mesmo dia](./SEO-DIAGNOSTICO-2026-12-22.md).
+
+- **A tabela de redirecionamentos recebeu as exceções do acervo** que a §4.5 e a §7.16 previam e que nunca
+  tinham sido geradas: 234 cópias que a importação pulou e 16 endereços que a regra não deriva. Antes de
+  entrar, cada um foi conferido no ar: os 250 davam 404, e 248 destinos respondiam 200 com a canônica
+  certa. Os outros 2 são as matérias do item seguinte. `redirects:build` agora parte da tabela que existe;
+  antes, `--apply` apagaria as regras escritas à mão. Por isso, um redirecionamento apagado no Kal El só sai
+  do site quando a linha dele é apagada do arquivo; e, se duas fontes formam um laço, a de menor autoridade cai.
+- **Slug com um hífen no fim é válido na leitura.** `slugify` tira os hífens antes de cortar em 120
+  caracteres, e o corte deixou um no fim de duas matérias. `slugify` não muda: os endereços do acervo foram
+  feitos com ele.
+- **Arquivos do WordPress**: `/category/{pai}/{x}`, `/category/{x}/page/N`, `/{x}/page/N`, `/tag/{x}/page/N`,
+  `/author/{x}/page/N` e os feeds de cada um têm destino, em um salto. As variações `/amp` e `/page/N` dos
+  endereços da tabela também.
+- **`/busca` saiu do `robots.txt`.** O bloqueio impedia o Google de ler o `noindex` da página, e um endereço
+  de busca estava "indexado, mas bloqueado". Ele vinha do `SearchAction`, que saiu do JSON-LD: o Google
+  aposentou a caixa de busca nos sitelinks em novembro de 2024. O custo de cada busca continua limitado em
+  `lib/search.ts`.
+- **Fora do índice**: autor sem matéria (também fora do `authors.xml`) e as páginas numeradas de autor e de
+  ofertas.
+- **`/ofertas/{slug}` tem `generateStaticParams`**, e com ele o `revalidate = 300` passa a valer: a oferta
+  fica em cache como a matéria. Uma matéria comum pedida ali leva a canônica dela, não "Oferta não
+  encontrada".
+- **No mapeamento**: parágrafo que é só a marca de bloco de código (três crases, com ou sem `html`) e imagem de
+  1×1 pixel são descartados; matéria sem capa usa a primeira imagem do texto com 600 px ou mais; `list` deixa
+  de sair como `ItemList` sem itens.
