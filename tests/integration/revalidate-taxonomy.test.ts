@@ -25,6 +25,10 @@ vi.mock('../../lib/sitemap-cache', async (importOriginal) => ({
   ...(await importOriginal<typeof SitemapCache>()),
   markNewestArticlesStale: () => staleFiles.push('articles-1'),
   markCategoriesStale: () => staleFiles.push('categories-1'),
+  markAuthorsStale: () => staleFiles.push('authors-1'),
+}));
+vi.mock('../../lib/discovery-files', () => ({
+  expireDiscoveryFiles: () => staleFiles.push('index, news and feed'),
 }));
 vi.mock('../../lib/content', async (importOriginal) => ({
   ...(await importOriginal<typeof LibContent>()),
@@ -108,10 +112,10 @@ describe('the publication webhook and the cached taxonomy', () => {
     expect(tags).not.toContain('taxonomy');
   });
 
-  it('marks the newest article file and the categories file stale', async () => {
-    // The categories file lists only editorias with a story: a desk's first story brings it back.
+  it('marks stale every sitemap file a story can change, the news sitemap and the feed', async () => {
+    // The categories and the authors files list only those with a story: a first one brings it back.
     relations.current = { categories: ['videos'], tags: [], authors: [], staleTaxonomy: false };
     await deliver();
-    expect(staleFiles).toEqual(['articles-1', 'categories-1']);
+    expect(staleFiles).toEqual(['articles-1', 'categories-1', 'authors-1', 'index, news and feed']);
   });
 });

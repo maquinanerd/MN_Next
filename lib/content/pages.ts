@@ -277,6 +277,16 @@ export async function editoriaHasArticles(slug: string): Promise<boolean> {
   return first.items.length > 0;
 }
 
+/**
+ * The same question for an author's archive: with no story it is `noindex, follow` and out of
+ * the authors sitemap. `/autor/ferreira` was submitted and indexable with nothing in it.
+ * The page's own first read, so a probe costs the CMS nothing the page would not.
+ */
+export async function authorHasArticles(slug: string): Promise<boolean> {
+  const first = await repo().getAuthor(slug, 1);
+  return first !== null && first.items.length > 0;
+}
+
 // ---------------------------------------------------------------- materia
 
 const TODOS: Record<string, string> = {

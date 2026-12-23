@@ -94,3 +94,8 @@ export function markNewestArticlesStale(): void {
 export function markCategoriesStale(): void {
   sitemapFiles.markStale(sitemapKey('categories', 1));
 }
+
+/** And the authors file, by the same rule: it lists only authors with a story. */
+export function markAuthorsStale(): void {
+  sitemapFiles.markStale(sitemapKey('authors', 1));
+}

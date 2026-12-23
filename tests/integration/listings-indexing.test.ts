@@ -9,7 +9,7 @@ import { editoriaMetadata, loadEditoria } from '../../app/[categoria]/view';
 import { generateMetadata as latestPageMetadata } from '../../app/page/[n]/page';
 import { GET as sitemapFile } from '../../app/sitemap/[kind]/route';
 import { editoriaView, materiaView } from '../../lib/content';
-import { markCategoriesStale, sitemapFiles } from '../../lib/sitemap-cache';
+import { markAuthorsStale, markCategoriesStale, sitemapFiles } from '../../lib/sitemap-cache';
 
 /**
  * What the 2026-12-14 SEO review (docs/migration/SEO-AVALIACAO-2026-12-14.md) took out of the
@@ -24,6 +24,7 @@ import { markCategoriesStale, sitemapFiles } from '../../lib/sitemap-cache';
 
 const fixture = new FixtureContentRepository();
 let empty = new Set<string>();
+let unwritten = new Set<string>();
 let failing = new Set<string>();
 let gone = new Set<string>();
 let broken = new Set<string>();
@@ -44,6 +45,13 @@ const repo = new Proxy(fixture, {
         const [, number] = args;
         const page = await (number > 1 ? target.listCategory(slug, 1) : target.listCategory(...args));
         return empty.has(slug) ? { ...page, items: [], total: 0, totalPages: 0, hasNext: false } : page;
+      };
+    }
+    if (prop === 'getAuthor') {
+      return async (...args: Parameters<ContentRepository['getAuthor']>) => {
+        if (failing.has(args[0])) throw ContentError.unavailable(`Kal El GET /articles for ${args[0]} timed out`);
+        const page = await target.getAuthor(...args);
+        return page && unwritten.has(args[0]) ? { ...page, items: [], total: 0, totalPages: 0, hasNext: false } : page;
       };
     }
     if (prop === 'listSitemap') {
@@ -68,6 +76,7 @@ beforeEach(() => {
   sitemapFiles.clear();
   setContentRepository(repo);
   empty = new Set();
+  unwritten = new Set();
   failing = new Set();
   gone = new Set();
   broken = new Set();
@@ -179,6 +188,40 @@ describe('an editoria with no story', () => {
     await categoriesFile(); // answered from the copy, refreshed behind the answer
     await sitemapFiles.idle();
     expect(await (await categoriesFile()).text()).toContain('/videos</loc>');
+  });
+});
+
+describe('an author with no story', () => {
+  const file = async () =>
+    sitemapFile(new Request('https://www.maquinanerd.com.br/sitemap/authors.xml'), {
+      params: Promise.resolve({ kind: 'authors.xml' }),
+    });
+  const slugs = async () => {
+    const paths = (await fixture.listSitemap('authors')).entries.map((e) => e.path.replace('/autor/', ''));
+    const written = await Promise.all(paths.map(async (s) => ((await fixture.getAuthor(s, 1))?.items.length ?? 0) > 0));
+    const [slug] = paths.filter((_, i) => written[i]);
+    if (!slug) throw new Error('the fixture has no author with a story');
+    return slug;
+  };
+
+  it('stays out of the authors sitemap, and returns with the first one', async () => {
+    const slug = await slugs();
+    unwritten = new Set([slug]);
+    expect(await (await file()).text()).not.toContain(`/autor/${slug}</loc>`);
+
+    unwritten = new Set();
+    markAuthorsStale();
+    await file(); // answered from the copy, refreshed behind the answer
+    await sitemapFiles.idle();
+    expect(await (await file()).text()).toContain(`/autor/${slug}</loc>`);
+  });
+
+  it('is kept when the CMS fails the check, and the file is cached briefly', async () => {
+    const slug = await slugs();
+    failing = new Set([slug]);
+    const res = await file();
+    expect(await res.text()).toContain(`/autor/${slug}</loc>`);
+    expect(res.headers.get('cache-control')).toBe('public, s-maxage=60, stale-while-revalidate=60');
   });
 });
 

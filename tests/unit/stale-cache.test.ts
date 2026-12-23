@@ -191,6 +191,24 @@ describe('createStaleCache', () => {
     expect(cache.size()).toBe(1);
   });
 
+  it('expire makes the next request wait for a new value, and gives it the copy if that fails', async () => {
+    const { cache, clock: c, errors } = setup();
+    await cache.get('a', async () => 'v1', FRESH);
+    cache.expire('a');
+    expect(await cache.get('a', async () => 'v2', FRESH)).toEqual({ value: 'v2', state: 'miss' });
+
+    cache.expire('a');
+    const down = () => Promise.reject(new Error('down'));
+    expect(await cache.get('a', down, FRESH)).toEqual({ value: 'v2', state: 'fallback' });
+    expect(errors).toEqual(['a']);
+    // Until the pause is over the copy answers at once, without another read.
+    expect(await cache.get('a', async () => 'v3', FRESH)).toEqual({ value: 'v2', state: 'stale' });
+    c.advance(2_001);
+    expect(await cache.get('a', async () => 'v3', FRESH)).toEqual({ value: 'v3', state: 'miss' });
+    cache.expire('nothing-here');
+    expect(cache.size()).toBe(1);
+  });
+
   it('markStale never stretches how old a copy may be served', async () => {
     const { cache, clock: c } = setup();
     // Fresh 1 s and served stale 10 s more: servable for 11 s after it was stored.

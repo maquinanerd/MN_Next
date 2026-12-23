@@ -83,6 +83,11 @@ export interface StaleCache<T> {
    * it, the request waits as usual. Nothing runs until that request comes.
    */
   markStale(key: string): void;
+  /**
+   * Ends `key`'s freshness and its stale window: the next request waits for a new value, and
+   * gets the copy only if that fails.
+   */
+  expire(key: string): void;
   /** Resolves once no refresh is in flight. */
   idle(): Promise<void>;
   clear(): void;
@@ -190,6 +195,13 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
       entry.staleMs = Math.max(0, entry.staleMs + entry.freshMs - (now() - entry.storedAt));
       entry.storedAt = now();
       entry.freshMs = 0;
+      entry.failedAt = null;
+    },
+    expire(key) {
+      const entry = entries.get(key);
+      if (!entry) return;
+      entry.freshMs = 0;
+      entry.staleMs = 0;
       entry.failedAt = null;
     },
     async idle() {

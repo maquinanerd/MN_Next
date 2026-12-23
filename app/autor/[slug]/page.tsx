@@ -7,13 +7,14 @@ import { JsonLd, absolute, breadcrumbNode, buildGraph, listingMetadata, personPa
 
 import { Header } from '../../../components/Chrome';
 import { FeedSection } from '../../../components/Feed';
-import { agora, listView, parsePageQuery, repo } from '../../../lib/content';
+import { readAuthor } from '../../../lib/archives';
+import { agora, listView, parsePageQuery } from '../../../lib/content';
 import { seoContext } from '../../../lib/seo-context';
 
 /**
  * Author page — no prototype, composed from the editoria header and the RowCard list.
- * Indexable: an author archive is where Google attributes expertise to a byline, and the
- * `ProfilePage` node links the person to the organisation.
+ * Indexable, page 1 of an author with stories: it is where Google attributes expertise to a
+ * byline, and the `ProfilePage` node links the person to the organisation.
  */
 export const revalidate = 300;
 
@@ -30,9 +31,8 @@ export async function generateMetadata({
   const slug = safeSlugParam((await params).slug);
   const page = parsePageQuery((await searchParams).page);
   if (!slug) return { title: 'Autor não encontrado', robots: { index: false } };
-  const result = await repo()
-    .getAuthor(slug, 1)
-    .catch(() => null);
+  // No `catch`: only an author the CMS says is not there is "não encontrado" (`readAuthor`).
+  const result = await readAuthor(slug, page);
   if (!result) return { title: 'Autor não encontrado', robots: { index: false } };
   return listingMetadata(seoContext(), {
     title: result.author.name,
@@ -40,6 +40,9 @@ export async function generateMetadata({
     path: `/autor/${slug}`,
     page,
     pagination: 'query',
+    // As in the other listings: a numbered page is a slice whose headlines shift with every
+    // story, and an author with no story yet is an empty page (`authorHasArticles`).
+    noindex: page > 1 || result.items.length === 0,
   });
 }
 
@@ -54,7 +57,7 @@ export default async function AuthorPage({
   if (!slug) notFound();
   const page = parsePageQuery((await searchParams).page);
 
-  const result = await repo().getAuthor(slug, page);
+  const result = await readAuthor(slug, page);
   if (!result) notFound();
   if (page > 1 && result.items.length === 0) notFound();
 

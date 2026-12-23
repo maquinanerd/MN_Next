@@ -453,7 +453,7 @@ export class KalElTransport {
   }
 
   /** Kal El's own error; undefined when a proxy's page, or nothing readable, came in its place. */
-  private async ownError(res: Response): Promise<string | undefined> {
+  async ownError(res: Response): Promise<string | undefined> {
     try {
       const parsed = kalelErrorSchema.safeParse(await res.json());
       return parsed.success ? `${parsed.data.error.code}: ${parsed.data.error.message}` : undefined;
