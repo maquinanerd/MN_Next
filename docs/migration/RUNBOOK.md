@@ -539,37 +539,35 @@ grupo que já o lê no ambiente do container em execução. Lembre que é um tok
 
 ### 4.5.2 Deploy sem tirar o site do ar
 
-> **Ainda não aplicado.** É o caminho, com o que ele custa; a troca é no painel e o
-> primeiro deploy depois dela precisa de alguém olhando.
+> **Ainda não aplicado.** O passo a passo, a volta e o que precisa de autorização estão em
+> [PLANO-ROLAGEM-2026-12-23](./PLANO-ROLAGEM-2026-12-23.md).
 
-Com o build pack **Docker Compose**, o Coolify recria o contêiner: o site fica fora do ar
-durante a troca. A atualização em rolagem ("zero downtime") existe no build pack
-**Dockerfile** — sobe o contêiner novo, espera o healthcheck passar, só então move o proxy
-e drena o antigo. Um build que falha deixa o contêiner atual no ar, em vez de derrubá-lo
-antes de tentar.
+Com o build pack **Docker Compose**, o Coolify remove o contêiner antigo antes de iniciar o
+novo: em cada publicação o site responde 502/503 por cerca de 25 s (medido em 22 e 23/12/2026).
+No build pack **Dockerfile** a atualização é em rolagem: o Coolify sobe o contêiner novo, espera
+o `HEALTHCHECK` e só então encerra o antigo. Se o novo não fica saudável, o antigo continua no ar.
 
-O que muda, no recurso do portal:
+**Não troque o build pack neste recurso.** Conferido no Coolify 4.7.13:
 
-1. Build pack **Dockerfile**, arquivo `/Dockerfile`, porta **3000**. Nada publicado no
-   host: quem roteia continua sendo o Traefik.
-2. As variáveis já estão em _Environment Variables_ — é de lá que o compose as lia. Com o
-   Dockerfile o Coolify as injeta como `ARG` em todas as etapas e como ambiente no
-   contêiner, que é o que o build precisa (`NEXT_PUBLIC_SITE_URL`, `KAL_EL_*`, os
-   `NEXT_PUBLIC_OPAPRECO_ADS_*` quando definidos). Confira `NEXT_PUBLIC_SITE_URL`: ele entra
-   no build.
-3. O `HEALTHCHECK` do `Dockerfile` (linha 90) já é o mesmo `/api/health` do compose, então
-   a rolagem tem em que se apoiar. O `stop_grace_period: 20s` do compose vira opção do
-   recurso; sem ele vale o padrão do Docker, 10s.
-4. Ligar **Rolling update**.
+- a troca apaga as variáveis `SERVICE_URL_*`/`SERVICE_FQDN_*`, os domínios e o compose guardado;
+- `NEXT_PUBLIC_SITE_URL`, `CONTENT_SOURCE`, `TRUST_PROXY`, `KAL_EL_WEBHOOK_SECRET`,
+  `KAL_EL_PREVIEW_SECRET` e `NODE_OPTIONS` existem só no compose, e o build pararia sem elas;
+- o disco só leitura, os limites e o resto da proteção de novembro também estão só no compose;
+- o recurso tem dois volumes no mesmo caminho, e no modo Dockerfile o contêiner não subiria;
+- o portal sairia da rede própria e entraria na do destino, compartilhada com outros serviços.
 
-O que a rolagem implica, contra o que a seção 3 diz sobre uma instância só: por alguns
-segundos existem duas. O cache ISR e os nonces do webhook vivem no contêiner, então as duas
-não os compartilham. Na prática isso é inofensivo — o Traefik manda cada requisição para um
-dos dois, revalidar a mesma tag duas vezes dá no mesmo, e o contêiner novo nasce com cache
-frio de qualquer jeito, como já nasce hoje. O que se ganha é não ter janela de 502.
+O caminho é clonar o recurso, configurar a cópia, ensaiar num endereço de teste e passar os
+domínios. Não há botão de rolagem: ela é automática, e se desliga com porta publicada no host,
+nome fixo de contêiner ou qualquer opção do Docker que contenha `--ip`.
 
-`docker-compose.coolify.yml` fica no repositório como a descrição completa do ambiente (e
-para quem subir outro portal por compose), mas deixa de ser o que este recurso executa.
+Durante a troca existem duas instâncias por alguns segundos (seção 3). É inofensivo: revalidar a
+mesma tag duas vezes dá no mesmo, e o contêiner novo nasce com o cache frio, como já nasce hoje.
+
+Para medir uma publicação, comece antes do pedido de deploy:
+
+```bash
+node scripts/medir-publicacao.mjs --segundos 420
+```
 
 ### 4.5.3 Nada de cache dentro do contêiner
 
