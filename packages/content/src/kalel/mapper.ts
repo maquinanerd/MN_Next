@@ -232,6 +232,12 @@ export interface DocumentMapResult {
   wordCount: number;
 }
 
+/** A paragraph that holds a Markdown code fence and nothing else, with or without its language. */
+const CODE_FENCE = /^`{3,}[a-z]*$/i;
+
+/** A lazy-load placeholder the archive kept as if it were a picture: a GIF of one pixel. */
+const isPlaceholder = (image: Image): boolean => image.width <= 2 && image.height <= 2 && image.width > 0;
+
 /** Kal El document (v2) to domain blocks. */
 export function mapDocument(
   nodes: KalElDocumentNode[],
@@ -256,8 +262,11 @@ export function mapDocument(
           return;
         }
         countWords(inlineToText(content));
-        // An empty paragraph is layout noise from an importer, not content.
-        if (inlineToText(content).trim() === '') return;
+        // An empty paragraph is layout noise from an importer, not content. So is a code fence:
+        // a story of the archive was pasted whole inside one, and the fence was its first line
+        // and its description in the results.
+        const plain = inlineToText(content).trim();
+        if (plain === '' || CODE_FENCE.test(plain)) return;
         blocks.push({ type: 'paragraph', content });
         return;
       }
@@ -295,6 +304,7 @@ export function mapDocument(
           unknown['image:missing-media'] = (unknown['image:missing-media'] ?? 0) + 1;
           return;
         }
+        if (isPlaceholder(image)) return;
         blocks.push({
           type: 'image',
           image: {
@@ -376,7 +386,8 @@ export function resolveSchemaType(template: ArticleTemplate, kalelType: KalElArt
   if (kalelType === 'review') return 'Review';
   if (template === 'urgent') return 'LiveBlogPosting';
   if (template === 'longform') return 'Article';
-  if (template === 'list') return 'ItemList';
+  // A list is an article about its items. As a bare `ItemList` it went out with no items, no
+  // valid type for Google News and none of the article's own fields.
   return 'NewsArticle';
 }
 
@@ -405,14 +416,14 @@ export function commercialDisclosure(kind: CommercialKind): string {
 
 function mapSeo(
   dto: KalElSeo | null,
-  fallback: { title: string; excerpt: string; cover: Image | null; schemaType: SchemaType },
+  fallback: { title: string; excerpt: string; cover: Image | null; lead: Image | null; schemaType: SchemaType },
   mediaMap: Map<string, Image>,
 ): SeoFields {
   const social = dto?.socialImageMediaId ? mediaMap.get(dto.socialImageMediaId) : undefined;
-  const ogImage = social ?? fallback.cover ?? undefined;
+  const ogImage = social ?? fallback.cover ?? fallback.lead ?? undefined;
   return {
     ...(dto?.seoTitle ? { title: dto.seoTitle } : { title: fallback.title }),
-    ...(dto?.metaDescription ? { description: dto.metaDescription } : { description: fallback.excerpt }),
+    description: described(dto?.metaDescription) || fallback.excerpt,
     ...(dto?.canonicalUrl ? { canonical: dto.canonicalUrl } : {}),
     ...(ogImage ? { ogImage } : {}),
     noindex: dto?.robotsIndex === 'noindex',
@@ -421,8 +432,13 @@ function mapSeo(
   };
 }
 
+/** A summary the CMS holds, or '' when it is nothing but the code fence a story was pasted in. */
+function described(text: string | null | undefined): string {
+  return text && !CODE_FENCE.test(text.trim()) ? text : '';
+}
+
 function excerptFrom(dto: KalElArticleSummary): string {
-  return dto.excerpt ?? dto.dek ?? '';
+  return described(dto.excerpt ?? dto.dek);
 }
 
 /** Room a search result gives a description before it truncates it. */
@@ -444,6 +460,20 @@ export function leadText(blocks: ContentBlock[]): string {
     return `${(lastSpace > LEAD_MAX_CHARS / 2 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
   }
   return '';
+}
+
+/** Under this a picture is an icon or a thumbnail, and says nothing about the story. */
+const LEAD_IMAGE_MIN_WIDTH = 600;
+
+/**
+ * The story's first real picture: what a story without a cover — some of the imported archive —
+ * is shared and described with, instead of the site's own card.
+ */
+export function leadImage(blocks: ContentBlock[]): Image | null {
+  for (const block of blocks) {
+    if (block.type === 'image' && block.image.width >= LEAD_IMAGE_MIN_WIDTH) return block.image;
+  }
+  return null;
 }
 
 /**
@@ -531,7 +561,11 @@ export function mapArticle(dto: KalElArticle, ctx: MapperContext): MapArticleRes
     ...summary,
     readingMinutes: readingMinutes(doc.wordCount),
     body: doc.blocks,
-    seo: mapSeo(dto.seo, { title: dto.title, excerpt, cover: summary.cover, schemaType }, ctx.media),
+    seo: mapSeo(
+      dto.seo,
+      { title: dto.title, excerpt, cover: summary.cover, lead: leadImage(doc.blocks), schemaType },
+      ctx.media,
+    ),
     editedAt: editedAt(dto),
     ...(commercial ? { commercial } : {}),
     ...(cinerie.length > 0 ? { cinerie } : {}),

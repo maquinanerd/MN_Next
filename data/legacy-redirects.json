@@ -1,18 +1,1332 @@
 [
-  { "from": "/feed", "to": "/feed.xml", "status": 301 },
-  { "from": "/comments/feed", "to": "/feed.xml", "status": 301 },
-  { "from": "/filmes", "to": "/cinema", "status": 301 },
-  { "from": "/series", "to": "/series-e-tv", "status": 301 },
-  { "from": "/noticias", "to": "/", "status": 301 },
-  { "from": "/reviews", "to": "/tag/reviews", "status": 301 },
-  { "from": "/categoria/filmes", "to": "/cinema", "status": 301 },
-  { "from": "/categoria/series", "to": "/series-e-tv", "status": 301 },
-  { "from": "/categoria/noticias", "to": "/", "status": 301 },
-  { "from": "/categoria/reviews", "to": "/tag/reviews", "status": 301 },
-  { "from": "/categoria/quadrinhos", "to": "/quadrinhos", "status": 301 },
-  { "from": "/categoria/games", "to": "/games", "status": 301 },
-  { "from": "/categoria/animes", "to": "/animes", "status": 301 },
-  { "from": "/sobre-nos", "to": "/sobre", "status": 301 },
-  { "from": "/privacidade", "to": "/politica-de-privacidade", "status": 301 },
-  { "from": "/publicidade", "to": "/anuncie", "status": 301 }
+  {
+    "from": "/10-anos-depois-por-que-o-cameo-do-falcao-em-homem-formiga-e-o-melhor-do-mcu-2",
+    "to": "/cinema/10-anos-depois-por-que-o-cameo-do-falcao-em-homem-formiga-e-o-melhor-do-mcu",
+    "status": 301
+  },
+  {
+    "from": "/5-momentos-controversos-dc-tv-choques-inesqueciveis-fora-do-arrowverse-2",
+    "to": "/series-e-tv/5-momentos-controversos-dc-tv-choques-inesqueciveis-fora-do-arrowverse",
+    "status": 301
+  },
+  {
+    "from": "/5-personagens-de-tv-que-seriam-gerentes-melhores-que-michael-scott-de-the-office-2",
+    "to": "/series-e-tv/5-personagens-de-tv-que-seriam-gerentes-melhores-que-michael-scott-de-the-office",
+    "status": 301
+  },
+  {
+    "from": "/5-viloes-do-homem-aranha-que-o-mcu-de-tom-holland-precisa-redimir-2",
+    "to": "/cinema/5-viloes-do-homem-aranha-que-o-mcu-de-tom-holland-precisa-redimir",
+    "status": 301
+  },
+  {
+    "from": "/7-erros-incriveis-em-harry-potter-e-a-camara-secreta-que-voce-nunca-mais-deixara-de-ver-2",
+    "to": "/cinema/7-erros-incriveis-em-harry-potter-e-a-camara-secreta-que-voce-nunca-mais-deixara-de-ver",
+    "status": 301
+  },
+  {
+    "from": "/7-filmes-de-acao-subestimados-que-mereciam-franquias-joias-esquecidas-do-cinema-2",
+    "to": "/cinema/7-filmes-de-acao-subestimados-que-mereciam-franquias-joias-esquecidas-do-cinema",
+    "status": 301
+  },
+  {
+    "from": "/7-personagens-iconicos-do-capitao-america-que-merecem-sua-estreia-no-mcu-2",
+    "to": "/cinema/7-personagens-iconicos-do-capitao-america-que-merecem-sua-estreia-no-mcu",
+    "status": 301
+  },
+  {
+    "from": "/9-series-de-ficcao-cientifica-que-previram-o-futuro-de-star-trek-a-black-mirror-2",
+    "to": "/series-e-tv/9-series-de-ficcao-cientifica-que-previram-o-futuro-de-star-trek-a-black-mirror",
+    "status": 301
+  },
+  {
+    "from": "/a-27a-temporada-de-south-park-atrasos-surpreendentes-e-polemicas-que-agitam-a-cultura-pop-2",
+    "to": "/series-e-tv/a-27a-temporada-de-south-park-atrasos-surpreendentes-e-polemicas-que-agitam-a-cultura-pop",
+    "status": 301
+  },
+  {
+    "from": "/a-descoberta-chocante-de-um-momento-tragico-de-bucky-barnes-que-passou-despercebido-no-mcu-2",
+    "to": "/cinema/a-descoberta-chocante-de-um-momento-tragico-de-bucky-barnes-que-passou-despercebido-no-mcu",
+    "status": 301
+  },
+  {
+    "from": "/a-freira-de-volta-ao-hbo-max-prepare-se-para-o-terror-que-quebrou-bilheterias-2",
+    "to": "/cinema/a-freira-de-volta-ao-hbo-max-prepare-se-para-o-terror-que-quebrou-bilheterias",
+    "status": 301
+  },
+  {
+    "from": "/a-triste-realidade-de-krypto-james-gunn-revela-fato-chocante-sobre-o-supercao-do-superman-no-novo-dcu-2",
+    "to": "/cinema/a-triste-realidade-de-krypto-james-gunn-revela-fato-chocante-sobre-o-supercao-do-superman-no-novo-dcu",
+    "status": 301
+  },
+  {
+    "from": "/aew-all-in-retornos-estelares-agitam-luta-pelo-titulo-mundial-da-aew-e-definem-nova-era-2",
+    "to": "/series-e-tv/aew-all-in-retornos-estelares-agitam-luta-pelo-titulo-mundial-da-aew-e-definem-nova-era",
+    "status": 301
+  },
+  {
+    "from": "/akiva-schaffer-o-genio-por-tras-do-humor-que-salva-a-comedia-no-cinema-2",
+    "to": "/cinema/akiva-schaffer-o-genio-por-tras-do-humor-que-salva-a-comedia-no-cinema",
+    "status": 301
+  },
+  {
+    "from": "/alan-ritchson-como-batman-no-dcu-5-motivos-pelos-quais-isso-pode-acontecer-em-the-brave-and-the-bold-2",
+    "to": "/cinema/alan-ritchson-como-batman-no-dcu-5-motivos-pelos-quais-isso-pode-acontecer-em-the-brave-and-the-bold",
+    "status": 301
+  },
+  {
+    "from": "/alem-de-coringa-e-luke-o-outro-papel-impactante-de-mark-hamill-nos-quadrinhos-e-o-trapaceiro-2",
+    "to": "/series-e-tv/alem-de-coringa-e-luke-o-outro-papel-impactante-de-mark-hamill-nos-quadrinhos-e-o-trapaceiro",
+    "status": 301
+  },
+  {
+    "from": "/alien-earth-as-mudancas-no-canone-que-vao-dividir-fas-da-franquia-classica-2",
+    "to": "/series-e-tv/alien-earth-as-mudancas-no-canone-que-vao-dividir-fas-da-franquia-classica",
+    "status": 301
+  },
+  {
+    "from": "/alien-earth-as-novas-criaturas-aterrizam-para-revolucionar-o-universo-alien-2",
+    "to": "/series-e-tv/alien-earth-as-novas-criaturas-aterrizam-para-revolucionar-o-universo-alien",
+    "status": 301
+  },
+  {
+    "from": "/alien-earth-o-enigmatico-zumbido-de-wendy-e-os-segredos-de-prodigy-city-2",
+    "to": "/series-e-tv/alien-earth-o-enigmatico-zumbido-de-wendy-e-os-segredos-de-prodigy-city",
+    "status": 301
+  },
+  {
+    "from": "/alien-earth-o-poder-dos-hibridos-sinteticos-e-ciborgues-quem-vence-nesta-nova-guerra-2",
+    "to": "/series-e-tv/alien-earth-o-poder-dos-hibridos-sinteticos-e-ciborgues-quem-vence-nesta-nova-guerra",
+    "status": 301
+  },
+  {
+    "from": "/alien-vs-predator-revisitando-a-controversa-batalha-que-dividiu-fas-apos-21-anos-2",
+    "to": "/cinema/alien-vs-predator-revisitando-a-controversa-batalha-que-dividiu-fas-apos-21-anos",
+    "status": 301
+  },
+  {
+    "from": "/aliens-o-resgate-por-que-o-melhor-filme-de-acao-e-terror-dos-anos-80-ainda-e-imbativel-e-onde-assistir-2",
+    "to": "/cinema/aliens-o-resgate-por-que-o-melhor-filme-de-acao-e-terror-dos-anos-80-ainda-e-imbativel-e-onde-assistir",
+    "status": 301
+  },
+  {
+    "from": "/american-dad-volta-para-a-fox-menos-palavroes-mesmo-humor-acido-e-elenco-estrelar-confirmado-2",
+    "to": "/series-e-tv/american-dad-volta-para-a-fox-menos-palavroes-mesmo-humor-acido-e-elenco-estrelar-confirmado",
+    "status": 301
+  },
+  {
+    "from": "/analise-profunda-o-primeiro-assassinato-de-dexter-em-dexter-resurrection-e-seu-significado-oculto-2",
+    "to": "/series-e-tv/analise-profunda-o-primeiro-assassinato-de-dexter-em-dexter-resurrection-e-seu-significado-oculto",
+    "status": 301
+  },
+  {
+    "from": "/antes-do-reboot-da-netflix-assista-land-of-the-lost-classico-dos-anos-70-gratis-2",
+    "to": "/series-e-tv/antes-do-reboot-da-netflix-assista-land-of-the-lost-classico-dos-anos-70-gratis",
+    "status": 301
+  },
+  {
+    "from": "/arrival-no-tubi-o-aclamado-sci-fi-vencedor-do-oscar-agora-disponivel-para-streaming-2",
+    "to": "/cinema/arrival-no-tubi-o-aclamado-sci-fi-vencedor-do-oscar-agora-disponivel-para-streaming",
+    "status": 301
+  },
+  {
+    "from": "/arte-conceitual-inedita-revela-visual-radical-do-sidewinder-em-captain-america-brave-new-world-2",
+    "to": "/cinema/arte-conceitual-inedita-revela-visual-radical-do-sidewinder-em-captain-america-brave-new-world",
+    "status": 301
+  },
+  {
+    "from": "/as-10-melhores-series-de-ficcao-cientifica-da-apple-tv-um-ranking-essencial-para-maratona-2",
+    "to": "/series-e-tv/as-10-melhores-series-de-ficcao-cientifica-da-apple-tv-um-ranking-essencial-para-maratona",
+    "status": 301
+  },
+  {
+    "from": "/as-6-series-do-mcu-mais-aguardadas-apos-quarteto-fantastico-primeiros-passos-no-disney-2",
+    "to": "/series-e-tv/as-6-series-do-mcu-mais-aguardadas-apos-quarteto-fantastico-primeiros-passos-no-disney",
+    "status": 301
+  },
+  {
+    "from": "/as-7-maiores-reviravoltas-inesperadas-em-series-de-tv-que-ninguem-previu-2",
+    "to": "/series-e-tv/as-7-maiores-reviravoltas-inesperadas-em-series-de-tv-que-ninguem-previu",
+    "status": 301
+  },
+  {
+    "from": "/as-7-reviravoltas-mais-chocantes-em-series-de-terror-que-redefiniram-o-genero-2",
+    "to": "/series-e-tv/as-7-reviravoltas-mais-chocantes-em-series-de-terror-que-redefiniram-o-genero",
+    "status": 301
+  },
+  {
+    "from": "/as-7-series-de-tv-transformadoras-que-vao-mudar-sua-forma-de-ver-o-mundo-2",
+    "to": "/series-e-tv/as-7-series-de-tv-transformadoras-que-vao-mudar-sua-forma-de-ver-o-mundo",
+    "status": 301
+  },
+  {
+    "from": "/as-equipes-dos-vingadores-no-mcu-um-ranking-completo-dos-maiores-herois-da-terra-2",
+    "to": "/cinema/as-equipes-dos-vingadores-no-mcu-um-ranking-completo-dos-maiores-herois-da-terra",
+    "status": 301
+  },
+  {
+    "from": "/as-melhores-sitcoms-dos-anos-80-onde-assistir-e-reviver-a-nostalgia-2",
+    "to": "/series-e-tv/as-melhores-sitcoms-dos-anos-80-onde-assistir-e-reviver-a-nostalgia",
+    "status": 301
+  },
+  {
+    "from": "/atores-que-nascem-para-viloes-5-genios-da-atuacao-que-marcaram-o-cinema-2",
+    "to": "/cinema/atores-que-nascem-para-viloes-5-genios-da-atuacao-que-marcaram-o-cinema",
+    "status": 301
+  },
+  {
+    "from": "/avatar-fire-ash-uma-unica-frase-revela-a-terrivel-nova-vila-de-james-cameron-2",
+    "to": "/cinema/avatar-fire-ash-uma-unica-frase-revela-a-terrivel-nova-vila-de-james-cameron",
+    "status": 301
+  },
+  {
+    "from": "/avatar-o-ultimo-mestre-do-ar-steven-yeun-e-o-novo-zuko-em-filme-e-divide-fas-2",
+    "to": "/cinema/avatar-o-ultimo-mestre-do-ar-steven-yeun-e-o-novo-zuko-em-filme-e-divide-fas",
+    "status": 301
+  },
+  {
+    "from": "/avatar-seven-havens-criadores-detalham-influencias-de-anime-dos-anos-90-e-trama-pos-korra-2",
+    "to": "/series-e-tv/avatar-seven-havens-criadores-detalham-influencias-de-anime-dos-anos-90-e-trama-pos-korra",
+    "status": 301
+  },
+  {
+    "from": "/aventura-explosiva-nas-ferias-5-filmes-essenciais-de-acao-e-ferias-para-fas-de-nobody-2-2",
+    "to": "/cinema/aventura-explosiva-nas-ferias-5-filmes-essenciais-de-acao-e-ferias-para-fas-de-nobody-2",
+    "status": 301
+  },
+  {
+    "from": "/batalha-de-bilheteria-o-novo-superman-2025-superou-o-homem-de-aco-2013-globalmente-2",
+    "to": "/cinema/batalha-de-bilheteria-o-novo-superman-2025-superou-o-homem-de-aco-2013-globalmente",
+    "status": 301
+  },
+  {
+    "from": "/batman-asteca-choque-de-imperios-a-origem-inedita-do-coringa-e-do-cavaleiro-das-trevas-da-dc-2",
+    "to": "/cinema/batman-asteca-choque-de-imperios-a-origem-inedita-do-coringa-e-do-cavaleiro-das-trevas-da-dc",
+    "status": 301
+  },
+  {
+    "from": "/ben-quadinaros-o-piloto-inesperado-de-star-wars-que-fas-acreditam-teria-salvo-a-galaxia-2",
+    "to": "/cinema/ben-quadinaros-o-piloto-inesperado-de-star-wars-que-fas-acreditam-teria-salvo-a-galaxia",
+    "status": 301
+  },
+  {
+    "from": "/bob-odenkirk-como-a-infancia-do-ator-influenciou-a-luta-mais-intensa-de-nobody-2-2",
+    "to": "/cinema/bob-odenkirk-como-a-infancia-do-ator-influenciou-a-luta-mais-intensa-de-nobody-2",
+    "status": 301
+  },
+  {
+    "from": "/bomba-vanessa-kirby-revela-robert-downey-jr-como-doutor-destino-em-cena-pos-creditos-de-quarteto-fantastico-primeiros-passos",
+    "to": "/cinema/bomba-vanessa-kirby-revela-robert-downey-jr-como-doutor-destino-em-cena-pos-creditos-de-quarteto-fantastico-primeiros-pa",
+    "status": 301
+  },
+  {
+    "from": "/bomba-vanessa-kirby-revela-robert-downey-jr-como-doutor-destino-em-cena-pos-creditos-de-quarteto-fantastico-primeiros-passos-2",
+    "to": "/cinema/bomba-vanessa-kirby-revela-robert-downey-jr-como-doutor-destino-em-cena-pos-creditos-de-quarteto-fantastico-primeiros-pa",
+    "status": 301
+  },
+  {
+    "from": "/cate-blanchett-quebra-o-silencio-sobre-cameo-surpresa-em-squid-game-e-futuro-no-spinoff-americano-2",
+    "to": "/series-e-tv/cate-blanchett-quebra-o-silencio-sobre-cameo-surpresa-em-squid-game-e-futuro-no-spinoff-americano",
+    "status": 301
+  },
+  {
+    "from": "/categoria/animes",
+    "to": "/animes",
+    "status": 301
+  },
+  {
+    "from": "/categoria/filmes",
+    "to": "/cinema",
+    "status": 301
+  },
+  {
+    "from": "/categoria/games",
+    "to": "/games",
+    "status": 301
+  },
+  {
+    "from": "/categoria/noticias",
+    "to": "/",
+    "status": 301
+  },
+  {
+    "from": "/categoria/quadrinhos",
+    "to": "/quadrinhos",
+    "status": 301
+  },
+  {
+    "from": "/categoria/reviews",
+    "to": "/tag/reviews",
+    "status": 301
+  },
+  {
+    "from": "/categoria/series",
+    "to": "/series-e-tv",
+    "status": 301
+  },
+  {
+    "from": "/choque-ari-aster-quase-dirigiu-morbius-poderia-o-cineasta-de-midsommar-ter-salvado-o-fracasso-da-sony-2",
+    "to": "/cinema/choque-ari-aster-quase-dirigiu-morbius-poderia-o-cineasta-de-midsommar-ter-salvado-o-fracasso-da-sony",
+    "status": 301
+  },
+  {
+    "from": "/chris-pratt-detalha-o-treino-de-heroi-vs-operacoes-especiais-em-the-terminal-list-dark-wolf-2",
+    "to": "/series-e-tv/chris-pratt-detalha-o-treino-de-heroi-vs-operacoes-especiais-em-the-terminal-list-dark-wolf",
+    "status": 301
+  },
+  {
+    "from": "/classicos-esquecidos-os-melhores-filmes-de-terror-dos-anos-80-que-voce-precisa-ver-2",
+    "to": "/cinema/classicos-esquecidos-os-melhores-filmes-de-terror-dos-anos-80-que-voce-precisa-ver",
+    "status": 301
+  },
+  {
+    "from": "/cm-punk-os-segredos-do-diss-track-de-john-cena-e-uma-parceria-de-sonho-revelada-2",
+    "to": "/series-e-tv/cm-punk-os-segredos-do-diss-track-de-john-cena-e-uma-parceria-de-sonho-revelada",
+    "status": 301
+  },
+  {
+    "from": "/comments/feed",
+    "to": "/feed.xml",
+    "status": 301
+  },
+  {
+    "from": "/como-12-monkeys-a-serie-12-macacos-transformou-um-classico-de-bruce-willis-e-brad-pitt-em-uma-obra-prima-da-ficcao-cientifica",
+    "to": "/series-e-tv/como-12-monkeys-a-serie-12-macacos-transformou-um-classico-de-bruce-willis-e-brad-pitt-em-uma-obra-prima-da-ficcao-cient",
+    "status": 301
+  },
+  {
+    "from": "/como-godzilla-king-of-the-monsters-quase-enterrou-a-franquia-monsterverse-e-a-incrivel-reviravolta-2",
+    "to": "/cinema/como-godzilla-king-of-the-monsters-quase-enterrou-a-franquia-monsterverse-e-a-incrivel-reviravolta",
+    "status": 301
+  },
+  {
+    "from": "/como-smallville-secretamente-influenciou-o-sucesso-de-wandinha-na-netflix-drama-familiar-e-efeitos-visuais-de-ponta-revelados",
+    "to": "/series-e-tv/como-smallville-secretamente-influenciou-o-sucesso-de-wandinha-na-netflix-drama-familiar-e-efeitos-visuais-de-ponta-reve",
+    "status": 301
+  },
+  {
+    "from": "/como-star-wars-a-vinganca-dos-sith-sacrificou-um-mestre-jedi-para-elevar-anakin-skywalker-2",
+    "to": "/cinema/como-star-wars-a-vinganca-dos-sith-sacrificou-um-mestre-jedi-para-elevar-anakin-skywalker",
+    "status": 301
+  },
+  {
+    "from": "/como-treinar-seu-%e0%aa%85-dragao-streaming",
+    "to": "/cinema/como-treinar-seu-dragao-streaming",
+    "status": 301
+  },
+  {
+    "from": "/criadora-de-beastars-celebra-novo-filme-do-superman-com-arte-adoravel-de-krypto-e-revela-detalhes-da-temporada-final-2",
+    "to": "/cinema/criadora-de-beastars-celebra-novo-filme-do-superman-com-arte-adoravel-de-krypto-e-revela-detalhes-da-temporada-final",
+    "status": 301
+  },
+  {
+    "from": "/crossover-e-possivel-supervisor-de-superman-aumenta-expectativas-para-encontro-de-robert-pattinson-batman-e-superman-do-dcu",
+    "to": "/cinema/crossover-e-possivel-supervisor-de-superman-aumenta-expectativas-para-encontro-de-robert-pattinson-batman-e-superman-do-",
+    "status": 301
+  },
+  {
+    "from": "/decifrando-a-arma-flutuante-weapons-o-simbolismo-aterrorizante-no-filme-de-zack-cregger-2",
+    "to": "/cinema/decifrando-a-arma-flutuante-weapons-o-simbolismo-aterrorizante-no-filme-de-zack-cregger",
+    "status": 301
+  },
+  {
+    "from": "/demascus-encontrada-serie-de-ficcao-cientifica-cancelada-pela-amc-ganha-nova-vida-na-tubi-2",
+    "to": "/series-e-tv/demascus-encontrada-serie-de-ficcao-cientifica-cancelada-pela-amc-ganha-nova-vida-na-tubi",
+    "status": 301
+  },
+  {
+    "from": "/descobrindo-alien-earth-noah-hawley-revela-ambicao-e-visao-da-nova-serie-fx-2",
+    "to": "/series-e-tv/descobrindo-alien-earth-noah-hawley-revela-ambicao-e-visao-da-nova-serie-fx",
+    "status": 301
+  },
+  {
+    "from": "/descubra-a-nova-colecao-de-produtos-krypto-superman-para-caes-e-a-inspiracao-emocionante-de-james-gunn-2",
+    "to": "/cinema/descubra-a-nova-colecao-de-produtos-krypto-superman-para-caes-e-a-inspiracao-emocionante-de-james-gunn",
+    "status": 301
+  },
+  {
+    "from": "/descubra-as-melhores-series-epicas-historicas-para-assistir-depois-de-chief-of-war-2",
+    "to": "/series-e-tv/descubra-as-melhores-series-epicas-historicas-para-assistir-depois-de-chief-of-war",
+    "status": 301
+  },
+  {
+    "from": "/desvende-7-tesouros-escondidos-de-star-wars-no-disney-alem-dos-filmes-2",
+    "to": "/series-e-tv/desvende-7-tesouros-escondidos-de-star-wars-no-disney-alem-dos-filmes",
+    "status": 301
+  },
+  {
+    "from": "/desvende-os-segredos-as-melhores-series-de-misterio-para-maratonar-na-hbo-max-2",
+    "to": "/series-e-tv/desvende-os-segredos-as-melhores-series-de-misterio-para-maratonar-na-hbo-max",
+    "status": 301
+  },
+  {
+    "from": "/dexter-new-blood-por-que-a-sequencia-e-a-melhor-temporada-da-franquia-2",
+    "to": "/series-e-tv/dexter-new-blood-por-que-a-sequencia-e-a-melhor-temporada-da-franquia",
+    "status": 301
+  },
+  {
+    "from": "/diablo-4-use-%e0%aa%85-bussolas-infernais-agora",
+    "to": "/games/diablo-4-use-bussolas-infernais-agora",
+    "status": 301
+  },
+  {
+    "from": "/doctor-who-deixa-a-hbo-max-entenda-o-impacto-e-onde-assistir-agora-2",
+    "to": "/series-e-tv/doctor-who-deixa-a-hbo-max-entenda-o-impacto-e-onde-assistir-agora",
+    "status": 301
+  },
+  {
+    "from": "/doutor-%e0%aa%85-vingadores-doomsday-merch",
+    "to": "/cinema/doutor-vingadores-doomsday-merch",
+    "status": 301
+  },
+  {
+    "from": "/doutor-destino-robert-downey-jr-no-mcu-nova-teoria-liga-vilao-a-tony-stark-e-vingadores-doomsday-2",
+    "to": "/cinema/doutor-destino-robert-downey-jr-no-mcu-nova-teoria-liga-vilao-a-tony-stark-e-vingadores-doomsday",
+    "status": 301
+  },
+  {
+    "from": "/duna-3-producao-de-dune-messiah-comeca-oficialmente-trazendo-grandes-novidades-para-fas-e-a-trilogia-de-denis-villeneuve-2",
+    "to": "/cinema/duna-3-producao-de-dune-messiah-comeca-oficialmente-trazendo-grandes-novidades-para-fas-e-a-trilogia-de-denis-villeneuve",
+    "status": 301
+  },
+  {
+    "from": "/event-horizon-o-classico-de-terror-dos-anos-90-chega-ao-paramount-para-arrepiar-2",
+    "to": "/cinema/event-horizon-o-classico-de-terror-dos-anos-90-chega-ao-paramount-para-arrepiar",
+    "status": 301
+  },
+  {
+    "from": "/event-horizon-o-inesquecivel-classico-de-terror-sci-fi-dos-anos-90-que-ainda-assombra-2",
+    "to": "/cinema/event-horizon-o-inesquecivel-classico-de-terror-sci-fi-dos-anos-90-que-ainda-assombra",
+    "status": 301
+  },
+  {
+    "from": "/evil-dead-2013-ja-disponivel-no-hulu-prepare-se-para-o-terror-extremo-2",
+    "to": "/cinema/evil-dead-2013-ja-disponivel-no-hulu-prepare-se-para-o-terror-extremo",
+    "status": 301
+  },
+  {
+    "from": "/eyes-of-wakanda-como-a-nova-serie-animada-da-marvel-expande-a-linha-do-tempo-do-mcu-com-11-novos-personagens-de-black-panther",
+    "to": "/series-e-tv/eyes-of-wakanda-como-a-nova-serie-animada-da-marvel-expande-a-linha-do-tempo-do-mcu-com-11-novos-personagens-de-black-pa",
+    "status": 301
+  },
+  {
+    "from": "/fas-do-dcu-veem-anakin-skywalker-em-superman-de-james-gunn-entenda-o-easter-egg-de-star-wars-2",
+    "to": "/cinema/fas-do-dcu-veem-anakin-skywalker-em-superman-de-james-gunn-entenda-o-easter-egg-de-star-wars",
+    "status": 301
+  },
+  {
+    "from": "/feed",
+    "to": "/feed.xml",
+    "status": 301
+  },
+  {
+    "from": "/filmes",
+    "to": "/cinema",
+    "status": 301
+  },
+  {
+    "from": "/fixed-o-novo-filme-animado-r-rated-de-genndy-tartakovsky-chega-a-netflix-2",
+    "to": "/cinema/fixed-o-novo-filme-animado-r-rated-de-genndy-tartakovsky-chega-a-netflix",
+    "status": 301
+  },
+  {
+    "from": "/frank-grillo-mergulha-na-vinganca-paternal-em-peacemaker-temporada-2-detalhes-exclusivos-2",
+    "to": "/series-e-tv/frank-grillo-mergulha-na-vinganca-paternal-em-peacemaker-temporada-2-detalhes-exclusivos",
+    "status": 301
+  },
+  {
+    "from": "/franklin-richards-e-o-mcu-como-marvel-lidara-com-seus-poderes-omega-em-doomsday-e-secret-wars-2",
+    "to": "/cinema/franklin-richards-e-o-mcu-como-marvel-lidara-com-seus-poderes-omega-em-doomsday-e-secret-wars",
+    "status": 301
+  },
+  {
+    "from": "/franquia-jason-bourne-universal-garante-direitos-perpetuos-e-reinicia-o-futuro-da-saga-2",
+    "to": "/cinema/franquia-jason-bourne-universal-garante-direitos-perpetuos-e-reinicia-o-futuro-da-saga",
+    "status": 301
+  },
+  {
+    "from": "/freaky-tales-de-pedro-pascal-chega-exclusivamente-ao-hbo-max-data-de-estreia-e-detalhes-imperdiveis-2",
+    "to": "/cinema/freaky-tales-de-pedro-pascal-chega-exclusivamente-ao-hbo-max-data-de-estreia-e-detalhes-imperdiveis",
+    "status": 301
+  },
+  {
+    "from": "/freelance-o-filme-de-john-cena-com-pior-nota-que-virou-hit-surpresa-da-netflix-2",
+    "to": "/cinema/freelance-o-filme-de-john-cena-com-pior-nota-que-virou-hit-surpresa-da-netflix",
+    "status": 301
+  },
+  {
+    "from": "/game-of-thrones-descubra-os-10-personagens-mais-poderosos-de-westeros-e-seu-impacto-na-trama-2",
+    "to": "/series-e-tv/game-of-thrones-descubra-os-10-personagens-mais-poderosos-de-westeros-e-seu-impacto-na-trama",
+    "status": 301
+  },
+  {
+    "from": "/gen-v-temporada-2-como-a-serie-honrara-chance-perdomo-e-o-legado-de-andre-anderson-2",
+    "to": "/series-e-tv/gen-v-temporada-2-como-a-serie-honrara-chance-perdomo-e-o-legado-de-andre-anderson",
+    "status": 301
+  },
+  {
+    "from": "/grandes-nomes-que-voce-esqueceu-em-doctor-who-estrelas-inesqueciveis-na-serie-da-bbc-2",
+    "to": "/series-e-tv/grandes-nomes-que-voce-esqueceu-em-doctor-who-estrelas-inesqueciveis-na-serie-da-bbc",
+    "status": 301
+  },
+  {
+    "from": "/grandes-novidades-marvel-disney-em-agosto-de-2025-duas-series-ineditas-chegam-ao-streaming-2",
+    "to": "/series-e-tv/grandes-novidades-marvel-disney-em-agosto-de-2025-duas-series-ineditas-chegam-ao-streaming",
+    "status": 301
+  },
+  {
+    "from": "/happy-gilmore-2-chega-a-netflix-adam-sandler-retorna-na-comedia-mais-esperada-em-quase-30-anos-2",
+    "to": "/cinema/happy-gilmore-2-chega-a-netflix-adam-sandler-retorna-na-comedia-mais-esperada-em-quase-30-anos",
+    "status": 301
+  },
+  {
+    "from": "/harley-quinn-venom-o-cosplay-crossover-assustadoramente-brilhante-que-conquistou-a-web-2",
+    "to": "/cinema/harley-quinn-venom-o-cosplay-crossover-assustadoramente-brilhante-que-conquistou-a-web",
+    "status": 301
+  },
+  {
+    "from": "/hbo-max-estreias-halloween-2025-2",
+    "to": "/cinema/hbo-max-estreias-halloween-2025",
+    "status": 301
+  },
+  {
+    "from": "/holes-da-disney-filme-live-action-aclamado-gratis-no-streaming-antes-do-reboot-da-serie-2",
+    "to": "/cinema/holes-da-disney-filme-live-action-aclamado-gratis-no-streaming-antes-do-reboot-da-serie",
+    "status": 301
+  },
+  {
+    "from": "/homem-aranha-brand-new-day-pode-trazer-morbius-e-hulk-em-nova-trama-chocante-2",
+    "to": "/cinema/homem-aranha-brand-new-day-pode-trazer-morbius-e-hulk-em-nova-trama-chocante",
+    "status": 301
+  },
+  {
+    "from": "/horror-imortal-3-filmes-de-terror-dos-anos-70-que-ficaram-ainda-melhores-com-o-tempo-2",
+    "to": "/cinema/horror-imortal-3-filmes-de-terror-dos-anos-70-que-ficaram-ainda-melhores-com-o-tempo",
+    "status": 301
+  },
+  {
+    "from": "/irmaos-duffer-deixam-netflix-por-paramount-entenda-o-impacto-em-stranger-things-e-o-futuro-da-dupla-2",
+    "to": "/series-e-tv/irmaos-duffer-deixam-netflix-por-paramount-entenda-o-impacto-em-stranger-things-e-o-futuro-da-dupla",
+    "status": 301
+  },
+  {
+    "from": "/ironheart-no-mcu-por-que-a-serie-gerou-tanta-frustracao-e-criticas-2",
+    "to": "/series-e-tv/ironheart-no-mcu-por-que-a-serie-gerou-tanta-frustracao-e-criticas",
+    "status": 301
+  },
+  {
+    "from": "/ironheart-no-mcu-por-que-a-serie-gerou-tanta-frustracao-e-criticas-3",
+    "to": "/series-e-tv/ironheart-no-mcu-por-que-a-serie-gerou-tanta-frustracao-e-criticas",
+    "status": 301
+  },
+  {
+    "from": "/ironheart-riri-williams-quebra-a-quarta-parede-e-entra-para-o-grupo-mais-exclusivo-do-mcu-2",
+    "to": "/series-e-tv/ironheart-riri-williams-quebra-a-quarta-parede-e-entra-para-o-grupo-mais-exclusivo-do-mcu",
+    "status": 301
+  },
+  {
+    "from": "/isabela-merced-mulher-gaviao-alca-voo-no-dcu-com-superman-e-peacemaker-2-2",
+    "to": "/cinema/isabela-merced-mulher-gaviao-alca-voo-no-dcu-com-superman-e-peacemaker-2",
+    "status": 301
+  },
+  {
+    "from": "/james-gunn-explica-por-que-chris-pratt-nao-virou-superman-no-dcu-2",
+    "to": "/cinema/james-gunn-explica-por-que-chris-pratt-nao-virou-superman-no-dcu",
+    "status": 301
+  },
+  {
+    "from": "/john-boyega-revela-visao-polemica-para-finn-e-rey-em-star-wars-a-forca-controvertida-2",
+    "to": "/cinema/john-boyega-revela-visao-polemica-para-finn-e-rey-em-star-wars-a-forca-controvertida",
+    "status": 301
+  },
+  {
+    "from": "/john-boyega-star-wars-star-trek-2",
+    "to": "/cinema/john-boyega-star-wars-star-trek",
+    "status": 301
+  },
+  {
+    "from": "/john-turturro-explica-ausencia-em-the-penguin-o-destino-de-carmine-falcone-pos-the-batman-2",
+    "to": "/series-e-tv/john-turturro-explica-ausencia-em-the-penguin-o-destino-de-carmine-falcone-pos-the-batman",
+    "status": 301
+  },
+  {
+    "from": "/jon-bernthal-celebra-conclusao-das-filmagens-de-the-punisher-special-presentation-o-futuro-violento-de-frank-castle-no-mcu",
+    "to": "/series-e-tv/jon-bernthal-celebra-conclusao-das-filmagens-de-the-punisher-special-presentation-o-futuro-violento-de-frank-castle-no-m",
+    "status": 301
+  },
+  {
+    "from": "/jurassic-world-rebirth-quebra-sequencia-de-us1-bilhao-o-futuro-da-franquia-e-outro-2",
+    "to": "/cinema/jurassic-world-rebirth-quebra-sequencia-de-us1-bilhao-o-futuro-da-franquia-e-outro",
+    "status": 301
+  },
+  {
+    "from": "/kablam-a-revolucao-animada-de-esquetes-da-nickelodeon-nos-anos-90-2",
+    "to": "/series-e-tv/kablam-a-revolucao-animada-de-esquetes-da-nickelodeon-nos-anos-90",
+    "status": 301
+  },
+  {
+    "from": "/king-of-the-hill-a-emocionante-vitoria-de-hank-sobre-cotton-na-nova-temporada-2",
+    "to": "/series-e-tv/king-of-the-hill-a-emocionante-vitoria-de-hank-sobre-cotton-na-nova-temporada",
+    "status": 301
+  },
+  {
+    "from": "/king-of-the-hill-dale-gribble-e-o-novo-prefeito-de-arlen-na-emocionante-nova-temporada-2",
+    "to": "/series-e-tv/king-of-the-hill-dale-gribble-e-o-novo-prefeito-de-arlen-na-emocionante-nova-temporada",
+    "status": 301
+  },
+  {
+    "from": "/king-of-the-hill-reboot-o-ranking-definitivo-dos-primeiros-episodios-da-nova-temporada-2",
+    "to": "/series-e-tv/king-of-the-hill-reboot-o-ranking-definitivo-dos-primeiros-episodios-da-nova-temporada",
+    "status": 301
+  },
+  {
+    "from": "/king-of-the-hill-revival-as-surpreendentes-mudancas-de-bill-e-o-retorno-a-arlen-no-hulu-2",
+    "to": "/series-e-tv/king-of-the-hill-revival-as-surpreendentes-mudancas-de-bill-e-o-retorno-a-arlen-no-hulu",
+    "status": 301
+  },
+  {
+    "from": "/king-of-the-hill-revival-criadores-insinuam-retorno-de-personagem-chave-e-detalhes-da-nova-temporada-2",
+    "to": "/series-e-tv/king-of-the-hill-revival-criadores-insinuam-retorno-de-personagem-chave-e-detalhes-da-nova-temporada",
+    "status": 301
+  },
+  {
+    "from": "/king-of-the-hill-showrunner-explica-a-cegueira-de-dale-no-affair-de-nancy-no-revival-2",
+    "to": "/series-e-tv/king-of-the-hill-showrunner-explica-a-cegueira-de-dale-no-affair-de-nancy-no-revival",
+    "status": 301
+  },
+  {
+    "from": "/king-of-the-hill-temporada-14-o-retorno-triunfal-que-redefine-os-revivals-de-tv-2",
+    "to": "/series-e-tv/king-of-the-hill-temporada-14-o-retorno-triunfal-que-redefine-os-revivals-de-tv",
+    "status": 301
+  },
+  {
+    "from": "/kpop-demon-hunters-a-animacao-surpresa-da-netflix-que-desafia-gigantes-e-conquista-o-top-5-global-2",
+    "to": "/cinema/kpop-demon-hunters-a-animacao-surpresa-da-netflix-que-desafia-gigantes-e-conquista-o-top-5-global",
+    "status": 301
+  },
+  {
+    "from": "/kpop-demon-hunters-o-fenomeno-animado-da-netflix-que-esgotou-cinemas-e-conquistou-o-mundo-2",
+    "to": "/cinema/kpop-demon-hunters-o-fenomeno-animado-da-netflix-que-esgotou-cinemas-e-conquistou-o-mundo",
+    "status": 301
+  },
+  {
+    "from": "/laboratorio-de-dexter-por-que-o-classico-do-cartoon-network-esta-no-amazon-prime-video-e-nao-no-hbo-max-2",
+    "to": "/series-e-tv/laboratorio-de-dexter-por-que-o-classico-do-cartoon-network-esta-no-amazon-prime-video-e-nao-no-hbo-max",
+    "status": 301
+  },
+  {
+    "from": "/lancamentos-netflix-os-destaques-chegando-de-18-a-22-de-agosto-na-plataforma-2",
+    "to": "/cinema/lancamentos-netflix-os-destaques-chegando-de-18-a-22-de-agosto-na-plataforma",
+    "status": 301
+  },
+  {
+    "from": "/lancamentos-streaming-21-novembro-2",
+    "to": "/cinema/lancamentos-streaming-21-novembro",
+    "status": 301
+  },
+  {
+    "from": "/lego-star-wars-rebuild-the-galaxy-pieces-of-the-past-tease-multiverso-e-personagens-ineditos-no-disney-2",
+    "to": "/series-e-tv/lego-star-wars-rebuild-the-galaxy-pieces-of-the-past-tease-multiverso-e-personagens-ineditos-no-disney",
+    "status": 301
+  },
+  {
+    "from": "/marvel-zombies-chega-mais-cedo-ao-disney-prepare-se-para-o-terror-zumbi-tv-ma-2",
+    "to": "/series-e-tv/marvel-zombies-chega-mais-cedo-ao-disney-prepare-se-para-o-terror-zumbi-tv-ma",
+    "status": 301
+  },
+  {
+    "from": "/marvel-zombies-estrelas-de-thor-e-thunderbolts-confirmadas-no-elenco-da-serie-do-disney-2",
+    "to": "/series-e-tv/marvel-zombies-estrelas-de-thor-e-thunderbolts-confirmadas-no-elenco-da-serie-do-disney",
+    "status": 301
+  },
+  {
+    "from": "/matilda-chega-ao-tubi-o-classico-atemporal-dos-anos-90-agora-gratis-para-streamar-2",
+    "to": "/cinema/matilda-chega-ao-tubi-o-classico-atemporal-dos-anos-90-agora-gratis-para-streamar",
+    "status": 301
+  },
+  {
+    "from": "/matt-shakman-esclarece-comentarios-sobre-reed-richards-vingadores-o-lider-do-quarteto-fantastico-no-mcu-2",
+    "to": "/cinema/matt-shakman-esclarece-comentarios-sobre-reed-richards-vingadores-o-lider-do-quarteto-fantastico-no-mcu",
+    "status": 301
+  },
+  {
+    "from": "/mattson-tomlin-roteirista-de-the-batman-2-revela-a-dura-verdade-sobre-a-fadiga-de-super-herois-em-hollywood-2",
+    "to": "/cinema/mattson-tomlin-roteirista-de-the-batman-2-revela-a-dura-verdade-sobre-a-fadiga-de-super-herois-em-hollywood",
+    "status": 301
+  },
+  {
+    "from": "/michael-scott-7-momentos-surpreendentes-em-que-ele-foi-o-melhor-chefe-em-the-office-2",
+    "to": "/series-e-tv/michael-scott-7-momentos-surpreendentes-em-que-ele-foi-o-melhor-chefe-em-the-office",
+    "status": 301
+  },
+  {
+    "from": "/moana-live-action-alan-tudyk-e-substituido-como-heihei-por-motivo-inusitado-entenda-o-porque-2",
+    "to": "/cinema/moana-live-action-alan-tudyk-e-substituido-como-heihei-por-motivo-inusitado-entenda-o-porque",
+    "status": 301
+  },
+  {
+    "from": "/morre-a-atriz-kelley-mack-estrela-de-the-walking-dead-e-voz-de-spider-gwen-aos-33-anos-2",
+    "to": "/series-e-tv/morre-a-atriz-kelley-mack-estrela-de-the-walking-dead-e-voz-de-spider-gwen-aos-33-anos",
+    "status": 301
+  },
+  {
+    "from": "/morre-alon-aboutboul-ator-de-o-cavaleiro-das-trevas-ressurge-e-snowfall-aos-60-anos-2",
+    "to": "/cinema/morre-alon-aboutboul-ator-de-o-cavaleiro-das-trevas-ressurge-e-snowfall-aos-60-anos",
+    "status": 301
+  },
+  {
+    "from": "/mortal-kombat-2021-edicao-limitada-4k-blu-ray-steelbook-chega-com-novidades-e-preparacao-para-a-sequencia-2",
+    "to": "/cinema/mortal-kombat-2021-edicao-limitada-4k-blu-ray-steelbook-chega-com-novidades-e-preparacao-para-a-sequencia",
+    "status": 301
+  },
+  {
+    "from": "/mortal-kombat-ii-produtor-revela-detalhes-da-epica-rivalidade-entre-scorpion-e-bi-han-em-nova-previa-exclusiva-2",
+    "to": "/cinema/mortal-kombat-ii-produtor-revela-detalhes-da-epica-rivalidade-entre-scorpion-e-bi-han-em-nova-previa-exclusiva",
+    "status": 301
+  },
+  {
+    "from": "/mulher-maravilha-no-dcu-rumores-de-elenco-apontam-para-estrategia-surpreendente-e-adria-arjona-2",
+    "to": "/cinema/mulher-maravilha-no-dcu-rumores-de-elenco-apontam-para-estrategia-surpreendente-e-adria-arjona",
+    "status": 301
+  },
+  {
+    "from": "/ne-zha-2-o-gigante-da-bilheteria-chinesa-que-superou-lilo-stitch-e-desafia-hollywood-2",
+    "to": "/cinema/ne-zha-2-o-gigante-da-bilheteria-chinesa-que-superou-lilo-stitch-e-desafia-hollywood",
+    "status": 301
+  },
+  {
+    "from": "/netflix-adquire-warner-bros-2",
+    "to": "/cinema/netflix-adquire-warner-bros",
+    "status": 301
+  },
+  {
+    "from": "/netflix-e-outros-streamings-recebem-novidades-2",
+    "to": "/cinema/netflix-e-outros-streamings-recebem-novidades",
+    "status": 301
+  },
+  {
+    "from": "/netflix-lancamentos-dezembro-2025-2",
+    "to": "/cinema/netflix-lancamentos-dezembro-2025",
+    "status": 301
+  },
+  {
+    "from": "/netflix-novidades-semana-24-novembro-2",
+    "to": "/cinema/netflix-novidades-semana-24-novembro",
+    "status": 301
+  },
+  {
+    "from": "/nostalgia-dcom-relembrando-os-filmes-originais-mais-iconicos-do-disney-channel-anos-90-e-inicio-dos-2000-2",
+    "to": "/cinema/nostalgia-dcom-relembrando-os-filmes-originais-mais-iconicos-do-disney-channel-anos-90-e-inicio-dos-2000",
+    "status": 301
+  },
+  {
+    "from": "/nostalgia-sci-fi-10-series-imperdiveis-dos-anos-80-e-onde-assistir-online-2",
+    "to": "/series-e-tv/nostalgia-sci-fi-10-series-imperdiveis-dos-anos-80-e-onde-assistir-online",
+    "status": 301
+  },
+  {
+    "from": "/noticias",
+    "to": "/",
+    "status": 301
+  },
+  {
+    "from": "/novo-filme-resident-evil-zach-cregger-promete-imersao-nao-fidelidade-total-a-lore-dos-jogos-2",
+    "to": "/cinema/novo-filme-resident-evil-zach-cregger-promete-imersao-nao-fidelidade-total-a-lore-dos-jogos",
+    "status": 301
+  },
+  {
+    "from": "/o-amor-perdido-do-mcu-por-que-she-hulk-e-demolidor-merecem-uma-segunda-chance-2",
+    "to": "/series-e-tv/o-amor-perdido-do-mcu-por-que-she-hulk-e-demolidor-merecem-uma-segunda-chance",
+    "status": 301
+  },
+  {
+    "from": "/o-bebe-de-rosemary-o-classico-de-horror-aclamado-pela-critica-chega-ao-paramount-2",
+    "to": "/cinema/o-bebe-de-rosemary-o-classico-de-horror-aclamado-pela-critica-chega-ao-paramount",
+    "status": 301
+  },
+  {
+    "from": "/o-chefinho-filme-recordista-da-netflix-deixa-o-catalogo-em-breve-2",
+    "to": "/cinema/o-chefinho-filme-recordista-da-netflix-deixa-o-catalogo-em-breve",
+    "status": 301
+  },
+  {
+    "from": "/o-codigo-de-honra-do-homem-aranha-como-um-rosto-familiar-impediu-peter-parker-de-cruzar-a-linha-em-no-way-home-2",
+    "to": "/cinema/o-codigo-de-honra-do-homem-aranha-como-um-rosto-familiar-impediu-peter-parker-de-cruzar-a-linha-em-no-way-home",
+    "status": 301
+  },
+  {
+    "from": "/o-conselho-de-reeds-chega-ao-mcu-fan-art-une-pedro-pascal-e-john-krasinski-no-quarteto-fantastico-2",
+    "to": "/cinema/o-conselho-de-reeds-chega-ao-mcu-fan-art-une-pedro-pascal-e-john-krasinski-no-quarteto-fantastico",
+    "status": 301
+  },
+  {
+    "from": "/o-crossover-perdido-por-que-o-coringa-de-batman-a-serie-animada-nunca-encontrou-as-meninas-superpoderosas-2",
+    "to": "/series-e-tv/o-crossover-perdido-por-que-o-coringa-de-batman-a-serie-animada-nunca-encontrou-as-meninas-superpoderosas",
+    "status": 301
+  },
+  {
+    "from": "/o-dominio-impecavel-de-superman-nas-bilheterias-superando-concorrentes-peso-pesado-da-marvel-e-dc-2",
+    "to": "/cinema/o-dominio-impecavel-de-superman-nas-bilheterias-superando-concorrentes-peso-pesado-da-marvel-e-dc",
+    "status": 301
+  },
+  {
+    "from": "/o-futuro-chegou-paramount-confirma-dois-novos-filmes-star-trek-incluindo-uma-aposta-surpreendente-2",
+    "to": "/cinema/o-futuro-chegou-paramount-confirma-dois-novos-filmes-star-trek-incluindo-uma-aposta-surpreendente",
+    "status": 301
+  },
+  {
+    "from": "/o-futuro-de-galactus-no-mcu-ralph-ineson-comenta-o-destino-do-devorador-de-mundos-apos-quarteto-fantastico-2",
+    "to": "/cinema/o-futuro-de-galactus-no-mcu-ralph-ineson-comenta-o-destino-do-devorador-de-mundos-apos-quarteto-fantastico",
+    "status": 301
+  },
+  {
+    "from": "/o-futuro-incerto-de-star-trek-4-ex-diretor-matt-shakman-quebra-o-silencio-2",
+    "to": "/cinema/o-futuro-incerto-de-star-trek-4-ex-diretor-matt-shakman-quebra-o-silencio",
+    "status": 301
+  },
+  {
+    "from": "/o-impressionante-recorde-do-mcu-no-rotten-tomatoes-que-pode-nunca-ser-quebrado-2",
+    "to": "/cinema/o-impressionante-recorde-do-mcu-no-rotten-tomatoes-que-pode-nunca-ser-quebrado",
+    "status": 301
+  },
+  {
+    "from": "/o-incrivel-mundo-de-gumball-criador-revela-detalhes-animadores-sobre-o-futuro-e-a-possivel-8a-temporada-2",
+    "to": "/series-e-tv/o-incrivel-mundo-de-gumball-criador-revela-detalhes-animadores-sobre-o-futuro-e-a-possivel-8a-temporada",
+    "status": 301
+  },
+  {
+    "from": "/o-misterio-resolvido-a-ausencia-de-xavier-thorpe-em-wandinha-2-e-os-motivos-da-saida-de-percy-hynes-white-2",
+    "to": "/series-e-tv/o-misterio-resolvido-a-ausencia-de-xavier-thorpe-em-wandinha-2-e-os-motivos-da-saida-de-percy-hynes-white",
+    "status": 301
+  },
+  {
+    "from": "/o-retorno-de-king-of-the-hill-a-revolucao-na-vida-adulta-de-connie-souphanousinphone-2",
+    "to": "/series-e-tv/o-retorno-de-king-of-the-hill-a-revolucao-na-vida-adulta-de-connie-souphanousinphone",
+    "status": 301
+  },
+  {
+    "from": "/o-segredo-de-john-turturro-em-the-batman-uma-condicao-inesperada-que-elevou-o-filme-2",
+    "to": "/cinema/o-segredo-de-john-turturro-em-the-batman-uma-condicao-inesperada-que-elevou-o-filme",
+    "status": 301
+  },
+  {
+    "from": "/o-segredo-de-predator-badlands-um-crossover-epico-de-alien-vs-predador-se-aproxima-2",
+    "to": "/cinema/o-segredo-de-predator-badlands-um-crossover-epico-de-alien-vs-predador-se-aproxima",
+    "status": 301
+  },
+  {
+    "from": "/o-segredo-de-quarteto-fantastico-primeiros-passos-doutor-destino-pode-estar-chegando-mais-cedo-no-mcu-2",
+    "to": "/cinema/o-segredo-de-quarteto-fantastico-primeiros-passos-doutor-destino-pode-estar-chegando-mais-cedo-no-mcu",
+    "status": 301
+  },
+  {
+    "from": "/o-sobrevivente-the-running-man-remake-classico-de-sci-fi-com-glen-powell-ganha-nova-data-e-mais-imax-2",
+    "to": "/cinema/o-sobrevivente-the-running-man-remake-classico-de-sci-fi-com-glen-powell-ganha-nova-data-e-mais-imax",
+    "status": 301
+  },
+  {
+    "from": "/o-sucesso-estrondoso-de-como-treinar-o-seu-dragao-live-action-superando-filmes-da-marvel-e-conquistando-fas-na-bilheteria",
+    "to": "/cinema/o-sucesso-estrondoso-de-como-treinar-o-seu-dragao-live-action-superando-filmes-da-marvel-e-conquistando-fas-na-bilheteri",
+    "status": 301
+  },
+  {
+    "from": "/onde-assistir-gratis-classico-de-leonardo-dicaprio-o-lobo-de-wall-street-chega-ao-streaming-2",
+    "to": "/cinema/onde-assistir-gratis-classico-de-leonardo-dicaprio-o-lobo-de-wall-street-chega-ao-streaming",
+    "status": 301
+  },
+  {
+    "from": "/only-murders-in-the-building-5a-temporada-chega-mais-cedo-que-o-esperado-no-hulu-com-elenco-estrelar-2",
+    "to": "/series-e-tv/only-murders-in-the-building-5a-temporada-chega-mais-cedo-que-o-esperado-no-hulu-com-elenco-estrelar",
+    "status": 301
+  },
+  {
+    "from": "/os-10-melhores-designs-de-trajes-em-jujutsu-kaisen-estilo-e-poder-no-anime-2",
+    "to": "/series-e-tv/os-10-melhores-designs-de-trajes-em-jujutsu-kaisen-estilo-e-poder-no-anime",
+    "status": 301
+  },
+  {
+    "from": "/os-10-melhores-episodios-de-mystery-science-theater-3000-uma-jornada-pelo-humor-do-cinema-b-2",
+    "to": "/series-e-tv/os-10-melhores-episodios-de-mystery-science-theater-3000-uma-jornada-pelo-humor-do-cinema-b",
+    "status": 301
+  },
+  {
+    "from": "/os-10-piores-superpoderes-da-marvel-nos-filmes-habilidades-decepcionantes-no-cinema-2",
+    "to": "/cinema/os-10-piores-superpoderes-da-marvel-nos-filmes-habilidades-decepcionantes-no-cinema",
+    "status": 301
+  },
+  {
+    "from": "/os-momentos-mais-emocionantes-de-the-office-alem-da-comedia-em-dunder-mifflin-2",
+    "to": "/series-e-tv/os-momentos-mais-emocionantes-de-the-office-alem-da-comedia-em-dunder-mifflin",
+    "status": 301
+  },
+  {
+    "from": "/os-palhacos-mais-aterrorizantes-de-american-horror-story-um-ranking-do-menos-ao-mais-assustador-2",
+    "to": "/series-e-tv/os-palhacos-mais-aterrorizantes-de-american-horror-story-um-ranking-do-menos-ao-mais-assustador",
+    "status": 301
+  },
+  {
+    "from": "/os-personagens-mais-poderosos-do-mcu-com-apenas-uma-aparicao-uma-analise-de-forca-2",
+    "to": "/cinema/os-personagens-mais-poderosos-do-mcu-com-apenas-uma-aparicao-uma-analise-de-forca",
+    "status": 301
+  },
+  {
+    "from": "/os-piores-plot-twists-do-cinema-de-terror-que-ninguem-esperava-e-nem-queria-2",
+    "to": "/cinema/os-piores-plot-twists-do-cinema-de-terror-que-ninguem-esperava-e-nem-queria",
+    "status": 301
+  },
+  {
+    "from": "/outlander-blood-of-my-blood-surpreende-fas-com-estreia-dupla-e-clipes-ineditos-na-starz-2",
+    "to": "/series-e-tv/outlander-blood-of-my-blood-surpreende-fas-com-estreia-dupla-e-clipes-ineditos-na-starz",
+    "status": 301
+  },
+  {
+    "from": "/peacemaker-2-james-gunn-revela-trilha-sonora-favorita-com-mais-ozzy-osbourne-2",
+    "to": "/series-e-tv/peacemaker-2-james-gunn-revela-trilha-sonora-favorita-com-mais-ozzy-osbourne",
+    "status": 301
+  },
+  {
+    "from": "/peacemaker-temporada-2-james-gunn-revela-oh-lord-do-foxy-shazam-como-nova-musica-tema-na-sdcc-2",
+    "to": "/series-e-tv/peacemaker-temporada-2-james-gunn-revela-oh-lord-do-foxy-shazam-como-nova-musica-tema-na-sdcc",
+    "status": 301
+  },
+  {
+    "from": "/peacemaker-temporada-2-por-que-a-serie-de-james-gunn-e-john-cena-pode-superar-superman-no-dcu-2",
+    "to": "/series-e-tv/peacemaker-temporada-2-por-que-a-serie-de-james-gunn-e-john-cena-pode-superar-superman-no-dcu",
+    "status": 301
+  },
+  {
+    "from": "/peacock-reforca-catalogo-com-dois-classicos-absolutos-um-sonho-de-liberdade-e-genio-indomavel-chegam-ao-streaming-2",
+    "to": "/cinema/peacock-reforca-catalogo-com-dois-classicos-absolutos-um-sonho-de-liberdade-e-genio-indomavel-chegam-ao-streaming",
+    "status": 301
+  },
+  {
+    "from": "/pedro-pascal-os-melhores-filmes-e-series-da-estrela-de-hollywood-ranqueados-por-sua-atuacao-2",
+    "to": "/cinema/pedro-pascal-os-melhores-filmes-e-series-da-estrela-de-hollywood-ranqueados-por-sua-atuacao",
+    "status": 301
+  },
+  {
+    "from": "/personagens-mcu-joias-infinito-2",
+    "to": "/cinema/personagens-mcu-joias-infinito",
+    "status": 301
+  },
+  {
+    "from": "/peter-jackson-se-une-a-projeto-para-ressuscitar-a-moa-gigante-um-encontro-entre-o-senhor-dos-aneis-e-a-engenharia-genetica",
+    "to": "/quadrinhos/peter-jackson-se-une-a-projeto-para-ressuscitar-a-moa-gigante-um-encontro-entre-o-senhor-dos-aneis-e-a-engenharia-geneti",
+    "status": 301
+  },
+  {
+    "from": "/phineas-e-ferb-a-espera-continua-para-novos-episodios-da-temporada-5-saiba-mais-2",
+    "to": "/series-e-tv/phineas-e-ferb-a-espera-continua-para-novos-episodios-da-temporada-5-saiba-mais",
+    "status": 301
+  },
+  {
+    "from": "/pluribus-a-misteriosa-nova-serie-de-vince-gilligan-ganha-teaser-e-data-de-estreia-na-apple-tv-2",
+    "to": "/series-e-tv/pluribus-a-misteriosa-nova-serie-de-vince-gilligan-ganha-teaser-e-data-de-estreia-na-apple-tv",
+    "status": 301
+  },
+  {
+    "from": "/poder-diminuido-7-personagens-do-mcu-muito-mais-fracos-nas-telas-do-que-nos-quadrinhos-2",
+    "to": "/cinema/poder-diminuido-7-personagens-do-mcu-muito-mais-fracos-nas-telas-do-que-nos-quadrinhos",
+    "status": 301
+  },
+  {
+    "from": "/por-que-a-marvel-acertou-ao-nao-explicar-o-misterio-de-thunderbolts-em-quarteto-fantastico-primeiros-passos-2",
+    "to": "/cinema/por-que-a-marvel-acertou-ao-nao-explicar-o-misterio-de-thunderbolts-em-quarteto-fantastico-primeiros-passos",
+    "status": 301
+  },
+  {
+    "from": "/por-que-o-sacrificio-de-johnny-storm-em-quarteto-fantastico-primeiros-passos-e-o-momento-mais-impactante-do-filme-2",
+    "to": "/cinema/por-que-o-sacrificio-de-johnny-storm-em-quarteto-fantastico-primeiros-passos-e-o-momento-mais-impactante-do-filme",
+    "status": 301
+  },
+  {
+    "from": "/potenciais-series-spinoff-de-superman-mister-terrific-e-jimmy-olsen-no-foco-do-dcu-de-james-gunn-2",
+    "to": "/series-e-tv/potenciais-series-spinoff-de-superman-mister-terrific-e-jimmy-olsen-no-foco-do-dcu-de-james-gunn",
+    "status": 301
+  },
+  {
+    "from": "/president-curtis-keith-david-detalha-novo-spinoff-de-rick-and-morty-da-adult-swim-2",
+    "to": "/series-e-tv/president-curtis-keith-david-detalha-novo-spinoff-de-rick-and-morty-da-adult-swim",
+    "status": 301
+  },
+  {
+    "from": "/privacidade",
+    "to": "/politica-de-privacidade",
+    "status": 301
+  },
+  {
+    "from": "/publicidade",
+    "to": "/anuncie",
+    "status": 301
+  },
+  {
+    "from": "/punisher-no-mcu-foto-inedita-do-set-revela-linha-do-tempo-da-especial-apresentacao-solo-2",
+    "to": "/series-e-tv/punisher-no-mcu-foto-inedita-do-set-revela-linha-do-tempo-da-especial-apresentacao-solo",
+    "status": 301
+  },
+  {
+    "from": "/qual-o-filme-favorito-de-quentin-tarantino-descubra-a-escolha-surpreendente-do-diretor-lendario-2",
+    "to": "/cinema/qual-o-filme-favorito-de-quentin-tarantino-descubra-a-escolha-surpreendente-do-diretor-lendario",
+    "status": 301
+  },
+  {
+    "from": "/quando-os-simpsons-vao-acabar-criador-revela-a-chocante-razao-por-tras-do-fim-da-serie-2",
+    "to": "/series-e-tv/quando-os-simpsons-vao-acabar-criador-revela-a-chocante-razao-por-tras-do-fim-da-serie",
+    "status": 301
+  },
+  {
+    "from": "/quarteto-fantastico-erro-cena-pos-creditos-doutor-%e0%aa%85",
+    "to": "/cinema/quarteto-fantastico-erro-cena-pos-creditos-doutor",
+    "status": 301
+  },
+  {
+    "from": "/quarteto-fantastico-no-mcu-o-problema-dos-deviantes-e-a-confusao-de-eternos-na-estreia-da-equipe-2",
+    "to": "/cinema/quarteto-fantastico-no-mcu-o-problema-dos-deviantes-e-a-confusao-de-eternos-na-estreia-da-equipe",
+    "status": 301
+  },
+  {
+    "from": "/quarteto-fantastico-primeiros-passos-ignora-chama-de-johnny-storm-para-focar-em-e-hora-do-pau-2",
+    "to": "/cinema/quarteto-fantastico-primeiros-passos-ignora-chama-de-johnny-storm-para-focar-em-e-hora-do-pau",
+    "status": 301
+  },
+  {
+    "from": "/quarteto-fantastico-primeiros-passos-os-segredos-das-homenagens-a-stan-lee-e-jack-kirby-2",
+    "to": "/cinema/quarteto-fantastico-primeiros-passos-os-segredos-das-homenagens-a-stan-lee-e-jack-kirby",
+    "status": 301
+  },
+  {
+    "from": "/quarteto-fantastico-primeiros-passos-por-que-o-corte-de-um-vilao-foi-essencial-para-o-sucesso-do-filme-2",
+    "to": "/cinema/quarteto-fantastico-primeiros-passos-por-que-o-corte-de-um-vilao-foi-essencial-para-o-sucesso-do-filme",
+    "status": 301
+  },
+  {
+    "from": "/quarteto-fantastico-primeiros-passos-trailer-final-desvenda-reviravolta-na-missao-de-galactus-2",
+    "to": "/cinema/quarteto-fantastico-primeiros-passos-trailer-final-desvenda-reviravolta-na-missao-de-galactus",
+    "status": 301
+  },
+  {
+    "from": "/quase-20-anos-depois-este-filme-de-terror-infantil-merece-mais-reconhecimento-por-que-monster-house-e-um-classico-subestimado",
+    "to": "/cinema/quase-20-anos-depois-este-filme-de-terror-infantil-merece-mais-reconhecimento-por-que-monster-house-e-um-classico-subest",
+    "status": 301
+  },
+  {
+    "from": "/quem-interpretou-o-superman-ranking-completo-dos-atores-live-action-incluindo-david-corenswet-e-a-era-de-james-gunn-2",
+    "to": "/cinema/quem-interpretou-o-superman-ranking-completo-dos-atores-live-action-incluindo-david-corenswet-e-a-era-de-james-gunn",
+    "status": 301
+  },
+  {
+    "from": "/quem-liderara-os-vingadores-em-doomsday-e-secret-wars-5-candidatos-poderosos-do-mcu-2",
+    "to": "/cinema/quem-liderara-os-vingadores-em-doomsday-e-secret-wars-5-candidatos-poderosos-do-mcu",
+    "status": 301
+  },
+  {
+    "from": "/quem-poderia-ser-o-novo-capitao-america-10-atores-ideais-para-substituir-chris-evans-no-mcu-pos-secret-wars-2",
+    "to": "/cinema/quem-poderia-ser-o-novo-capitao-america-10-atores-ideais-para-substituir-chris-evans-no-mcu-pos-secret-wars",
+    "status": 301
+  },
+  {
+    "from": "/ranking-os-8-melhores-herois-do-mcu-pos-ultimato-2",
+    "to": "/cinema/ranking-os-8-melhores-herois-do-mcu-pos-ultimato",
+    "status": 301
+  },
+  {
+    "from": "/reboot-de-o-massacre-da-serra-eletrica-osgood-perkins-de-longlegs-traz-mas-noticias-2",
+    "to": "/cinema/reboot-de-o-massacre-da-serra-eletrica-osgood-perkins-de-longlegs-traz-mas-noticias",
+    "status": 301
+  },
+  {
+    "from": "/reboot-de-piratas-do-caribe-orlando-bloom-revela-o-que-e-essencial-para-o-sucesso-da-franquia-2",
+    "to": "/cinema/reboot-de-piratas-do-caribe-orlando-bloom-revela-o-que-e-essencial-para-o-sucesso-da-franquia",
+    "status": 301
+  },
+  {
+    "from": "/reviews",
+    "to": "/tag/reviews",
+    "status": 301
+  },
+  {
+    "from": "/rick-and-morty-mr-poopybutthole-seria-o-proximo-grande-vilao-analise-do-final-da-8a-temporada-2",
+    "to": "/series-e-tv/rick-and-morty-mr-poopybutthole-seria-o-proximo-grande-vilao-analise-do-final-da-8a-temporada",
+    "status": 301
+  },
+  {
+    "from": "/robert-patrick-debate-schwarzenegger-stallone-2",
+    "to": "/cinema/robert-patrick-debate-schwarzenegger-stallone",
+    "status": 301
+  },
+  {
+    "from": "/roku-lanca-howdy-streaming-ad-free-por-us-299-e-descontos-incriveis-em-dispositivos-roku-stick-2",
+    "to": "/cinema/roku-lanca-howdy-streaming-ad-free-por-us-299-e-descontos-incriveis-em-dispositivos-roku-stick",
+    "status": 301
+  },
+  {
+    "from": "/ron-howard-confirma-suspeitas-os-bastidores-tumultuados-de-solo-a-star-wars-story-e-seu-impacto-no-fracasso-2",
+    "to": "/cinema/ron-howard-confirma-suspeitas-os-bastidores-tumultuados-de-solo-a-star-wars-story-e-seu-impacto-no-fracasso",
+    "status": 301
+  },
+  {
+    "from": "/scooby-doo-cenas-ineditas-de-scoob-holiday-haunt-vazam-online-e-revelam-o-futuro-da-turma-2",
+    "to": "/cinema/scooby-doo-cenas-ineditas-de-scoob-holiday-haunt-vazam-online-e-revelam-o-futuro-da-turma",
+    "status": 301
+  },
+  {
+    "from": "/sdcc-2025-o-impactante-visual-de-galactus-no-mcu-e-finalmente-revelado-para-quarteto-fantastico-2",
+    "to": "/cinema/sdcc-2025-o-impactante-visual-de-galactus-no-mcu-e-finalmente-revelado-para-quarteto-fantastico",
+    "status": 301
+  },
+  {
+    "from": "/segredo-revelado-ewan-mcgregor-confirma-truque-de-george-lucas-no-duelo-de-sabres-de-luz-de-star-wars-a-ameaca-fantasma-apos-26-anos",
+    "to": "/cinema/segredo-revelado-ewan-mcgregor-confirma-truque-de-george-lucas-no-duelo-de-sabres-de-luz-de-star-wars-a-ameaca-fantasma-",
+    "status": 301
+  },
+  {
+    "from": "/sequencia-de-face-off-robert-wisdom-expressa-surpresa-com-retorno-do-classico-cult-2",
+    "to": "/cinema/sequencia-de-face-off-robert-wisdom-expressa-surpresa-com-retorno-do-classico-cult",
+    "status": 301
+  },
+  {
+    "from": "/serie-butterfly-sucesso-explosivo-no-prime-video-desafia-criticos-e-conquista-o-publico-2",
+    "to": "/series-e-tv/serie-butterfly-sucesso-explosivo-no-prime-video-desafia-criticos-e-conquista-o-publico",
+    "status": 301
+  },
+  {
+    "from": "/series",
+    "to": "/series-e-tv",
+    "status": 301
+  },
+  {
+    "from": "/series-animadas-canceladas-10-titulos-que-clamam-por-um-revival-2",
+    "to": "/series-e-tv/series-animadas-canceladas-10-titulos-que-clamam-por-um-revival",
+    "status": 301
+  },
+  {
+    "from": "/seth-rollins-sofre-lesao-no-wwe-saturday-nights-main-event-detalhes-e-implicacoes-para-o-futuro-da-superstar-2",
+    "to": "/series-e-tv/seth-rollins-sofre-lesao-no-wwe-saturday-nights-main-event-detalhes-e-implicacoes-para-o-futuro-da-superstar",
+    "status": 301
+  },
+  {
+    "from": "/silent-night-deadly-night-o-polemico-reboot-do-classico-de-horror-natalino-ganha-primeiro-teaser-2",
+    "to": "/cinema/silent-night-deadly-night-o-polemico-reboot-do-classico-de-horror-natalino-ganha-primeiro-teaser",
+    "status": 301
+  },
+  {
+    "from": "/skyrim-mod-debates-%e0%aa%85dragoes",
+    "to": "/games/skyrim-mod-debates-dragoes",
+    "status": 301
+  },
+  {
+    "from": "/sobre-nos",
+    "to": "/sobre",
+    "status": 301
+  },
+  {
+    "from": "/star-trek-nova-era-unifica-filmes-e-series-apos-fusao-paramount-skydance-2",
+    "to": "/series-e-tv/star-trek-nova-era-unifica-filmes-e-series-apos-fusao-paramount-skydance",
+    "status": 301
+  },
+  {
+    "from": "/star-trek-strange-new-worlds-choca-fas-com-episodio-de-marionetes-e-novidades-da-4a-temporada-2",
+    "to": "/series-e-tv/star-trek-strange-new-worlds-choca-fas-com-episodio-de-marionetes-e-novidades-da-4a-temporada",
+    "status": 301
+  },
+  {
+    "from": "/stargate-sg-1-28-anos-de-um-classico-da-ficcao-cientifica-que-continua-marcando-geracoes-2",
+    "to": "/series-e-tv/stargate-sg-1-28-anos-de-um-classico-da-ficcao-cientifica-que-continua-marcando-geracoes",
+    "status": 301
+  },
+  {
+    "from": "/sucesso-de-bilheteria-superman-ultrapassa-titulos-da-marvel-em-duas-semanas-2",
+    "to": "/cinema/sucesso-de-bilheteria-superman-ultrapassa-titulos-da-marvel-em-duas-semanas",
+    "status": 301
+  },
+  {
+    "from": "/superman-2025-datas-de-lancamento-digital-blu-ray-e-conteudo-bonus-detalhados-2",
+    "to": "/cinema/superman-2025-datas-de-lancamento-digital-blu-ray-e-conteudo-bonus-detalhados",
+    "status": 301
+  },
+  {
+    "from": "/superman-dcu-uma-reviravolta-chocante-na-origem-de-jor-el-pode-redefinir-o-heroi-2",
+    "to": "/cinema/superman-dcu-uma-reviravolta-chocante-na-origem-de-jor-el-pode-redefinir-o-heroi",
+    "status": 301
+  },
+  {
+    "from": "/superman-de-james-gunn-a-transformacao-em-serie-de-tv-que-salvaria-o-filme-2",
+    "to": "/cinema/superman-de-james-gunn-a-transformacao-em-serie-de-tv-que-salvaria-o-filme",
+    "status": 301
+  },
+  {
+    "from": "/superman-de-james-gunn-supera-bilheterias-de-man-of-steel-com-uma-ressalva-essencial-2",
+    "to": "/cinema/superman-de-james-gunn-supera-bilheterias-de-man-of-steel-com-uma-ressalva-essencial",
+    "status": 301
+  },
+  {
+    "from": "/superman-de-james-gunn-warner-bros-revela-o-alvo-de-bilheteria-para-o-sucesso-do-dcu-2",
+    "to": "/cinema/superman-de-james-gunn-warner-bros-revela-o-alvo-de-bilheteria-para-o-sucesso-do-dcu",
+    "status": 301
+  },
+  {
+    "from": "/superman-supera-guardioes-da-galaxia-de-james-gunn-na-bilheteria-domestica-um-novo-amanhecer-para-o-dcu-2",
+    "to": "/cinema/superman-supera-guardioes-da-galaxia-de-james-gunn-na-bilheteria-domestica-um-novo-amanhecer-para-o-dcu",
+    "status": 301
+  },
+  {
+    "from": "/supernatural-retorna-nova-hq-anunciada-para-o-20o-aniversario-da-amada-serie-2",
+    "to": "/series-e-tv/supernatural-retorna-nova-hq-anunciada-para-o-20o-aniversario-da-amada-serie",
+    "status": 301
+  },
+  {
+    "from": "/teoria-chocante-revela-por-que-galactus-ataca-a-terra-em-quarteto-fantastico-primeiros-passos-no-mcu-2",
+    "to": "/cinema/teoria-chocante-revela-por-que-galactus-ataca-a-terra-em-quarteto-fantastico-primeiros-passos-no-mcu",
+    "status": 301
+  },
+  {
+    "from": "/teoria-quarteto-fantastico-galactus-homem-aranha-uma-ligacao-chocante-em-first-steps-revelada-2",
+    "to": "/cinema/teoria-quarteto-fantastico-galactus-homem-aranha-uma-ligacao-chocante-em-first-steps-revelada",
+    "status": 301
+  },
+  {
+    "from": "/teste-com-categorias-2",
+    "to": "/cinema/teste-com-categorias",
+    "status": 301
+  },
+  {
+    "from": "/teste-com-categorias-3",
+    "to": "/cinema/teste-com-categorias",
+    "status": 301
+  },
+  {
+    "from": "/the-amateur-o-thriller-de-espionagem-com-rami-malek-chega-exclusivamente-ao-hulu-2",
+    "to": "/cinema/the-amateur-o-thriller-de-espionagem-com-rami-malek-chega-exclusivamente-ao-hulu",
+    "status": 301
+  },
+  {
+    "from": "/the-boys-temporada-5-teaser-final-revela-reuniao-de-supernatural-camafeu-de-seth-rogen-e-novas-surpresas-2",
+    "to": "/series-e-tv/the-boys-temporada-5-teaser-final-revela-reuniao-de-supernatural-camafeu-de-seth-rogen-e-novas-surpresas",
+    "status": 301
+  },
+  {
+    "from": "/the-empire-o-epico-drama-de-guerra-indiano-que-chegou-de-surpresa-ao-hulu-2",
+    "to": "/series-e-tv/the-empire-o-epico-drama-de-guerra-indiano-que-chegou-de-surpresa-ao-hulu",
+    "status": 301
+  },
+  {
+    "from": "/the-greatest-hits-o-filme-esquecido-de-david-corenswet-que-voce-precisa-ver-apos-superman-2",
+    "to": "/cinema/the-greatest-hits-o-filme-esquecido-de-david-corenswet-que-voce-precisa-ver-apos-superman",
+    "status": 301
+  },
+  {
+    "from": "/the-leftovers-por-que-a-melhor-serie-de-misterio-da-hbo-e-uma-obra-prima-essencial-2",
+    "to": "/series-e-tv/the-leftovers-por-que-a-melhor-serie-de-misterio-da-hbo-e-uma-obra-prima-essencial",
+    "status": 301
+  },
+  {
+    "from": "/the-long-walk-a-distopia-brutal-de-stephen-king-ganha-vida-nos-cinemas-com-preview-exclusivo-2",
+    "to": "/cinema/the-long-walk-a-distopia-brutal-de-stephen-king-ganha-vida-nos-cinemas-com-preview-exclusivo",
+    "status": 301
+  },
+  {
+    "from": "/the-long-walk-novo-trailer-choca-a-comic-con-e-stephen-king-aprova-adaptacao-infilmavel-2",
+    "to": "/cinema/the-long-walk-novo-trailer-choca-a-comic-con-e-stephen-king-aprova-adaptacao-infilmavel",
+    "status": 301
+  },
+  {
+    "from": "/the-steve-harvey-show-a-joia-subestimada-dos-anos-90-ja-esta-na-netflix-2",
+    "to": "/series-e-tv/the-steve-harvey-show-a-joia-subestimada-dos-anos-90-ja-esta-na-netflix",
+    "status": 301
+  },
+  {
+    "from": "/the-terminal-list-dark-wolf-trailer-revelado-taylor-kitsch-estrela-prequel-de-acao-no-prime-video-2",
+    "to": "/series-e-tv/the-terminal-list-dark-wolf-trailer-revelado-taylor-kitsch-estrela-prequel-de-acao-no-prime-video",
+    "status": 301
+  },
+  {
+    "from": "/the-walking-dead-7-novos-spin-offs-que-queremos-explorar-apos-daryl-dixon-e-dead-city-2",
+    "to": "/series-e-tv/the-walking-dead-7-novos-spin-offs-que-queremos-explorar-apos-daryl-dixon-e-dead-city",
+    "status": 301
+  },
+  {
+    "from": "/thunderbolts-chega-ao-disney-data-de-lancamento-e-estrategia-de-recuperacao-2",
+    "to": "/cinema/thunderbolts-chega-ao-disney-data-de-lancamento-e-estrategia-de-recuperacao",
+    "status": 301
+  },
+  {
+    "from": "/trilogia-as-tartarugas-ninja-chega-em-4k-blu-ray-um-sonho-para-fas-e-colecionadores-2",
+    "to": "/cinema/trilogia-as-tartarugas-ninja-chega-em-4k-blu-ray-um-sonho-para-fas-e-colecionadores",
+    "status": 301
+  },
+  {
+    "from": "/twin-peaks-o-chocante-crime-real-que-inspirou-o-misterio-de-laura-palmer-2",
+    "to": "/series-e-tv/twin-peaks-o-chocante-crime-real-que-inspirou-o-misterio-de-laura-palmer",
+    "status": 301
+  },
+  {
+    "from": "/v-de-vinganca-na-netflix-o-filme-de-hq-mais-sombrio-e-impactante-dos-anos-2000-retorna-ao-streaming-2",
+    "to": "/cinema/v-de-vinganca-na-netflix-o-filme-de-hq-mais-sombrio-e-impactante-dos-anos-2000-retorna-ao-streaming",
+    "status": 301
+  },
+  {
+    "from": "/vanessa-kirby-deseja-a-trama-polemica-de-malicia-para-a-mulher-invisivel-no-mcu-do-quarteto-fantastico-2",
+    "to": "/cinema/vanessa-kirby-deseja-a-trama-polemica-de-malicia-para-a-mulher-invisivel-no-mcu-do-quarteto-fantastico",
+    "status": 301
+  },
+  {
+    "from": "/venom-no-mcu-mac-gargan-pode-ser-a-nova-ameaca-em-spider-man-brand-new-day-2",
+    "to": "/cinema/venom-no-mcu-mac-gargan-pode-ser-a-nova-ameaca-em-spider-man-brand-new-day",
+    "status": 301
+  },
+  {
+    "from": "/viagem-no-tempo-no-cinema-10-filmes-classicos-que-clamam-por-sequencias-urgentes-2",
+    "to": "/cinema/viagem-no-tempo-no-cinema-10-filmes-classicos-que-clamam-por-sequencias-urgentes",
+    "status": 301
+  },
+  {
+    "from": "/vilao-dcu-thanos-2026-artigo-3",
+    "to": "/cinema/vilao-dcu-thanos-2026",
+    "status": 301
+  },
+  {
+    "from": "/wandavision-questoes-sem-resposta-que-continuam-a-intrigar-fas-do-mcu-2",
+    "to": "/series-e-tv/wandavision-questoes-sem-resposta-que-continuam-a-intrigar-fas-do-mcu",
+    "status": 301
+  },
+  {
+    "from": "/wandinha-2a-temporada-decepciona-fas-com-fim-da-esperanca-de-romance-wenclair-2",
+    "to": "/series-e-tv/wandinha-2a-temporada-decepciona-fas-com-fim-da-esperanca-de-romance-wenclair",
+    "status": 301
+  },
+  {
+    "from": "/wandinha-temporada-2-netflix-revela-retorno-chocante-de-personagem-dada-como-morta-2",
+    "to": "/series-e-tv/wandinha-temporada-2-netflix-revela-retorno-chocante-de-personagem-dada-como-morta",
+    "status": 301
+  },
+  {
+    "from": "/warhammer-40k-o-projeto-de-henry-cavill-enfrenta-atrasos-e-preocupa-fas-2",
+    "to": "/cinema/warhammer-40k-o-projeto-de-henry-cavill-enfrenta-atrasos-e-preocupa-fas",
+    "status": 301
+  },
+  {
+    "from": "/washington-black-hulu-a-serie-drama-historico-que-conquistou-100-no-rotten-tomatoes-2",
+    "to": "/series-e-tv/washington-black-hulu-a-serie-drama-historico-que-conquistou-100-no-rotten-tomatoes",
+    "status": 301
+  },
+  {
+    "from": "/watchmen-hbo-por-que-esta-serie-de-9-episodios-e-uma-das-melhores-obras-de-super-herois-da-historia-2",
+    "to": "/series-e-tv/watchmen-hbo-por-que-esta-serie-de-9-episodios-e-uma-das-melhores-obras-de-super-herois-da-historia",
+    "status": 301
+  },
+  {
+    "from": "/weapons-filme-desvendando-a-intrincada-historia-em-ordem-cronologica-com-spoilers-2",
+    "to": "/cinema/weapons-filme-desvendando-a-intrincada-historia-em-ordem-cronologica-com-spoilers",
+    "status": 301
+  },
+  {
+    "from": "/wildcat-no-dcu-o-tragico-legado-de-um-heroi-no-arrowverse-e-seu-futuro-no-novo-filme-superman-2",
+    "to": "/series-e-tv/wildcat-no-dcu-o-tragico-legado-de-um-heroi-no-arrowverse-e-seu-futuro-no-novo-filme-superman",
+    "status": 301
+  },
+  {
+    "from": "/wwe-summerslam-noite-1-triunfos-surpresas-e-um-reves-inesperado-analise-completa-2",
+    "to": "/series-e-tv/wwe-summerslam-noite-1-triunfos-surpresas-e-um-reves-inesperado-analise-completa",
+    "status": 301
+  }
 ]

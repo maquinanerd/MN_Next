@@ -19,7 +19,13 @@ export function slugify(input: string): string {
     .slice(0, 120);
 }
 
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/**
+ * One hyphen may end it. `slugify` trims hyphens before it cuts at 120 characters, so the cut
+ * can leave one, and two stories of the archive are published that way: refused here, they
+ * were a 404 on the site and an entry in its sitemap. The rule for reading is what is
+ * published; `slugify` keeps its order because the importer's addresses were made with it.
+ */
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*-?$/;
 
 export function isValidSlug(value: string): boolean {
   return value.length > 0 && value.length <= 300 && SLUG_RE.test(value);

@@ -9,7 +9,7 @@ import { JsonLd, absolute, breadcrumbNode, buildGraph, collectionNode, listingMe
 import { Header } from '../../components/Chrome';
 import { FeedSection } from '../../components/Feed';
 import { Opening } from '../../components/Opening';
-import { agora, editoriaView, type EditoriaView } from '../../lib/content';
+import { EDITORIA_DESCRICOES, agora, editoriaView, type EditoriaView } from '../../lib/content';
 import { seoContext } from '../../lib/seo-context';
 
 /**
@@ -42,7 +42,7 @@ export async function editoriaMetadata(slug: string, page: number): Promise<Meta
     const view = await readEditoria(slug, page);
     return listingMetadata(seoContext(), {
       title: `${view.editoria.nome} — notícias`,
-      description: view.category.description || `Tudo sobre ${view.editoria.nome} no Máquina Nerd.`,
+      description: view.category.description || EDITORIA_DESCRICOES[view.editoria.slug],
       path: `/${view.category.slug}`,
       page,
       image: view.itens[0]?.cover ?? null,
@@ -69,7 +69,12 @@ export function EditoriaPage({ view, page }: { view: EditoriaView; page: number 
   const { editoria, category } = view;
   const url = absolute(ctx, page > 1 ? `/${category.slug}/page/${page}` : `/${category.slug}`);
   const graph = buildGraph(ctx, [
-    collectionNode(ctx, { name: editoria.nome, description: category.description, url, items: view.itens }),
+    collectionNode(ctx, {
+      name: editoria.nome,
+      description: category.description || EDITORIA_DESCRICOES[editoria.slug],
+      url,
+      items: view.itens,
+    }),
     breadcrumbNode(ctx, [{ label: 'Home', href: '/' }, { label: editoria.nome }]),
   ]);
   const on = editoria.textoSobreCor === 'light' ? 'var(--color-white)' : 'var(--color-ink)';

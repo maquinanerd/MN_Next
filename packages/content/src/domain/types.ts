@@ -58,7 +58,7 @@ export type ArticleTemplate = 'standard' | 'longform' | 'urgent' | 'video' | 'li
  */
 export type ArticleLayout = 'standard' | 'overlay' | 'offer';
 
-export type SchemaType = 'NewsArticle' | 'Article' | 'Review' | 'LiveBlogPosting' | 'ItemList';
+export type SchemaType = 'NewsArticle' | 'Article' | 'Review' | 'LiveBlogPosting';
 
 export interface SeoFields {
   title?: string;

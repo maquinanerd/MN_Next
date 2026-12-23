@@ -9,7 +9,7 @@ import {
   StandardCard,
   VideoCard,
 } from '@mn/ui';
-import { JsonLd, buildGraph, collectionNode } from '@mn/seo';
+import { JsonLd, buildGraph, collectionNode, feedAlternate } from '@mn/seo';
 
 import { Header } from '../components/Chrome';
 import { FeedSection } from '../components/Feed';
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const ctx = seoContext();
   return {
     title: { absolute: 'Máquina Nerd — cinema, séries, games, quadrinhos e animes' },
-    alternates: { canonical: `${ctx.siteUrl}/` },
+    alternates: { canonical: `${ctx.siteUrl}/`, types: feedAlternate(ctx) },
   };
 }
 

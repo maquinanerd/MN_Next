@@ -31,6 +31,10 @@ export function organizationNode(ctx: SeoContext): Node {
   };
 }
 
+/**
+ * No `SearchAction`. Google retired the search box it fed in November 2024, and read its
+ * template as a page: `/busca?q={search_term_string}` was in the index on 2026-12-22.
+ */
 export function websiteNode(ctx: SeoContext): Node {
   return {
     '@type': 'WebSite',
@@ -39,11 +43,6 @@ export function websiteNode(ctx: SeoContext): Node {
     name: ctx.siteName,
     inLanguage: 'pt-BR',
     publisher: { '@id': `${ctx.siteUrl}/#organization` },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: `${ctx.siteUrl}/busca?q={search_term_string}` },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 
@@ -128,6 +127,8 @@ export function articleUrl(ctx: SeoContext, article: Pick<ArticleSummary, 'slug'
 
 export function articleNode(ctx: SeoContext, article: Article): Node {
   const url = article.seo.canonical ?? articleUrl(ctx, article);
+  // A story with no cover shows Google the picture it shares, when it has one of its own.
+  const image = article.cover ?? article.seo.ogImage;
   const base: Node = {
     '@type': article.seo.schemaType === 'Review' ? 'NewsArticle' : article.seo.schemaType,
     '@id': `${url}#article`,
@@ -142,7 +143,7 @@ export function articleNode(ctx: SeoContext, article: Article): Node {
     isAccessibleForFree: true,
     author: authorNodes(ctx, article.authors),
     publisher: { '@id': `${ctx.siteUrl}/#organization` },
-    ...(article.cover ? { image: articleImage(ctx, article.cover) } : {}),
+    ...(image ? { image: articleImage(ctx, image) } : {}),
     ...(article.category ? { articleSection: article.category.name } : {}),
     ...(article.tags.length ? { keywords: article.tags.map((t) => t.name).join(', ') } : {}),
     ...(article.commercial

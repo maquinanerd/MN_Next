@@ -15,11 +15,13 @@ import { slugify } from '@mn/content';
 /**
  * Builds `data/legacy-redirects.json`.
  *
- * Three sources, merged in order of authority:
+ * Four sources. Where two disagree about an address, the first of them here wins:
  *
  *  1. redirects already registered in Kal El (an editor's deliberate decision);
- *  2. the WordPress archive itself — every published permalink mapped to its new URL;
- *  3. `data/import/redirects.csv`, if the operator supplied one (`from,to,status`).
+ *  2. `data/import/redirects.csv`, if the operator supplied one (`from,to,status`);
+ *  3. the WordPress archive itself — the published permalinks the runtime rule cannot answer;
+ *  4. the table as it is. A rule none of the others mentions stays: the ones written by hand
+ *     (`/feed`, `/filmes`…) are in no other place, and `--apply` used to erase them.
  *
  * The table is a build artefact rather than a runtime read because `middleware.ts` runs
  * on every request; a network call there would put the CMS in the critical path of the
@@ -68,7 +70,7 @@ interface Entry {
   from: string;
   to: string;
   status: number;
-  source: 'kalel' | 'wordpress' | 'csv';
+  source: 'kalel' | 'wordpress' | 'csv' | 'table';
 }
 
 /**
@@ -147,6 +149,18 @@ async function readCsv(file: string): Promise<Entry[]> {
     }));
 }
 
+/** The rules in place; none when there is no table yet. One that does not parse is an error. */
+export async function readTable(file: string): Promise<Entry[]> {
+  let raw: string;
+  try {
+    raw = await readFile(file, 'utf8');
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw err;
+  }
+  return (JSON.parse(raw) as Omit<Entry, 'source'>[]).map((row) => ({ ...row, source: 'table' as const }));
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs(process.argv.slice(2), FLAGS);
   if (values.help) {
@@ -167,6 +181,7 @@ async function main(): Promise<void> {
       'wordpress',
       'duplicates',
       'csv',
+      'table',
       'kept',
       'rejected',
       'conflicts',
@@ -275,10 +290,15 @@ async function main(): Promise<void> {
   collected.push(...csv);
   summary.counts.inc('csv', csv.length);
 
+  // 4. What is already there.
+  const current = await readTable(tablePath);
+  collected.push(...current);
+  summary.counts.inc('table', current.length);
+
   // ---- validate, de-duplicate, detect conflicts -----------------------------
   const table = new Map<string, Entry>();
   const conflicts: { from: string; kept: string; dropped: string }[] = [];
-  const priority = { kalel: 3, csv: 2, wordpress: 1 } as const;
+  const priority = { kalel: 3, csv: 2, wordpress: 1, table: 0 } as const;
 
   for (const entry of collected) {
     const from = normalise(entry.from);

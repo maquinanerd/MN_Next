@@ -39,12 +39,17 @@ export default function robots(): MetadataRoute.Robots {
   // the article's structured data. Disallowed until 2026-09-21, it kept Google from every
   // one of them: no large image in Discover, nothing in Google Images, and an Article
   // whose image the crawler was not allowed to fetch.
+  //
+  // `/busca` is not here either, since 2026-12-22. It answers `noindex, follow`, which a
+  // crawler told not to fetch it never reads: Google had a search address indexed by its URL
+  // alone, "indexed, though blocked by robots.txt". Nothing on the site links to a query, and
+  // what each one costs the CMS is bounded in `lib/search.ts`.
   return {
     rules: [
       {
         userAgent: '*',
         allow: ['/', '/_next/image', '/_next/static', '/media/'],
-        disallow: ['/api/', '/preview/', '/busca'],
+        disallow: ['/api/', '/preview/'],
       },
     ],
     sitemap: [`${base}/sitemap.xml`, `${base}/news-sitemap.xml`],

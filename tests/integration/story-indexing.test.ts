@@ -65,6 +65,15 @@ const surfaces = [
   },
 ];
 
+describe('an offer address of a story that is not an offer', () => {
+  it('names the address of the story, instead of "não encontrada"', async () => {
+    const { article, path } = await published('story');
+    const meta = await offerMetadata(offer(article.slug));
+    expect(meta.alternates?.canonical).toBe(`https://www.maquinanerd.com.br${path}`);
+    expect(meta.robots).toMatchObject({ index: true });
+  });
+});
+
 describe.each(surfaces)('$name', ({ layout, missing, metadata, page }) => {
   it('is indexed at its own address', async () => {
     const { article, path } = await published(layout);

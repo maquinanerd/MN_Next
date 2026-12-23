@@ -78,16 +78,30 @@ const WP_RULES: { test: RegExp; to: string; status: 301 | 410; dropQuery?: boole
   { test: /^\/rss$/, to: '/feed.xml', status: 301 },
   { test: /^\/comments\/feed$/, to: '/feed.xml', status: 301 },
   { test: /^\/[^/]+\/feed$/, to: '/feed.xml', status: 301 },
+  // Every archive had a feed of its own: `/category/cinema/feed`, `/tag/marvel/feed`.
+  { test: /^\/(?:category|categoria|tag|author)\/.+\/feed$/, to: '/feed.xml', status: 301 },
   { test: /^\/wp-sitemap\.xml$/, to: '/sitemap.xml', status: 301 },
   { test: /^\/sitemap_index\.xml$/, to: '/sitemap.xml', status: 301 },
-  { test: /^\/categoria\/([a-z0-9-]+)$/, to: '/$1', status: 301 },
-  { test: /^\/category\/([a-z0-9-]+)$/, to: '/$1', status: 301 },
   { test: /^\/author\/([a-z0-9-]+)$/, to: '/autor/$1', status: 301 },
   { test: /^\/wp-json(\/.*)?$/, to: '/', status: 410 },
   { test: /^\/xmlrpc\.php$/, to: '/', status: 410 },
   { test: /^\/wp-admin(\/.*)?$/, to: '/', status: 410 },
   { test: /^\/wp-login\.php$/, to: '/', status: 410 },
 ];
+
+/** Page N of a WordPress archive: `/category/cinema/page/2`, `/tag/marvel/page/7`. */
+const ARCHIVE_PAGE = /^(\/(?:category|categoria|tag|author)\/.+)\/page\/\d+$/;
+
+/**
+ * An archive's page 1 for any page of it. The stories that filled `/page/7` of an old archive
+ * are on another page of this one, so the first is the honest destination — not a 404.
+ */
+function firstOfArchive(path: string): string {
+  return ARCHIVE_PAGE.exec(path)?.[1] ?? path;
+}
+
+/** `/category/{slug}`, or `/category/{parent}/{slug}`: the last segment names the archive. */
+const CATEGORY_ARCHIVE = /^\/(?:category|categoria)\/(?:[^/.]+\/)*([^/.]+)$/;
 
 /**
  * Date-based permalinks.
@@ -142,7 +156,8 @@ function renamedDesk(path: string): string | null {
 }
 
 export function legacyRedirect(pathname: string, searchParams: URLSearchParams): RedirectMatch | null {
-  const path = normalise(pathname);
+  const asked = normalise(pathname);
+  const path = firstOfArchive(asked);
 
   const exact = TABLE.get(path);
   if (exact) return exact;
@@ -159,9 +174,20 @@ export function legacyRedirect(pathname: string, searchParams: URLSearchParams):
     const match = rule.test.exec(path);
     if (!match) continue;
     if (rule.status === 410) return { to: '/', status: 410 };
-    // `/category/filmes` goes straight to `/cinema`, not through `/filmes` first.
-    const to = safeInternalPath(renamedDeskRoot(rule.to.replace('$1', match[1] ?? '')));
+    const to = safeInternalPath(rule.to.replace('$1', match[1] ?? ''));
     if (to) return { to, status: 301 };
+  }
+
+  // The archive of an editoria or of a section of this site: `/category/filmes` goes straight
+  // to `/cinema`, not through `/filmes` first. Any other category is a tag here, or nothing,
+  // and only the CMS knows: `legacyPermalinkCandidate` takes it, so it too is one hop.
+  const category = CATEGORY_ARCHIVE.exec(path)?.[1];
+  if (category) {
+    const known = TABLE.get(`/${category}`);
+    if (known) return known;
+    const to = safeInternalPath(renamedDeskRoot(`/${category}`));
+    const isPage = isEditoriaSlug(category) || RESERVED_SEGMENTS.has(category);
+    if (to && (to !== `/${category}` || isPage)) return { to, status: 301 };
   }
 
   const renamed = renamedDesk(path);
@@ -178,6 +204,12 @@ export function legacyRedirect(pathname: string, searchParams: URLSearchParams):
     return { to: `/${dated[1]}`, status: 301 };
   }
 
+  // Page N of a tag's or an author's old archive, whose page 1 is a page of this site.
+  if (path !== asked && path.startsWith('/tag/')) {
+    const to = safeInternalPath(path);
+    if (to) return { to, status: 301 };
+  }
+
   return null;
 }
 
@@ -185,22 +217,27 @@ export function legacyRedirect(pathname: string, searchParams: URLSearchParams):
 const SINGLE_SEGMENT = /^\/([^/.]+)$/;
 
 /**
- * The AMP copy of a WordPress post, `/{slug}/amp/`. Links to it outlive the plugin; it
- * resolves like the post itself, in the same single hop, instead of ending in a 404.
+ * The AMP copy of a WordPress post, `/{slug}/amp/`, whose links outlive the plugin, and page N
+ * of a category archive, `/netflix/page/2/`: the old site had both under the bare slug. They
+ * resolve like the slug itself, in the same single hop, instead of ending in a 404.
  */
-const AMP_PERMALINK = /^\/([^/.]+)\/amp$/;
+const UNDER_A_PERMALINK = /^\/([^/.]+)\/(?:amp|page\/\d+)$/;
 
 /**
  * The segment of a path that may be a WordPress permalink, or null.
  *
  * The old site answered every article (`/%postname%/`) and, with the category base
- * stripped, every category archive at `/{slug}`. Those are resolved against the CMS by
+ * stripped, every category archive at `/{slug}` — and, with the base, at
+ * `/category/{slug}`. Those are resolved against the CMS by
  * `/legado/[slug]`, which renders on request: the cached `/[categoria]` page, where the
  * lookup used to live, served its cached redirects as a 308 with no `Location`. An
  * editoria and a route of this site are never candidates.
  */
 export function legacyPermalinkCandidate(pathname: string): string | null {
-  const segment = SINGLE_SEGMENT.exec(pathname)?.[1] ?? AMP_PERMALINK.exec(pathname)?.[1];
+  const segment =
+    SINGLE_SEGMENT.exec(pathname)?.[1] ??
+    UNDER_A_PERMALINK.exec(pathname)?.[1] ??
+    CATEGORY_ARCHIVE.exec(firstOfArchive(pathname.toLowerCase()))?.[1];
   if (!segment) return null;
   const lower = segment.toLowerCase();
   if (isEditoriaSlug(lower) || RESERVED_SEGMENTS.has(lower)) return null;
