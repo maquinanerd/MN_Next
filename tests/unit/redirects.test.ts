@@ -257,6 +257,16 @@ describe('firstPageRedirect', () => {
     expect(legacyRedirect('/filmes/page/1', new URLSearchParams())).toEqual({ to: '/cinema', status: 301 });
   });
 
+  it('answers from the table for the AMP copy and the pages of a permalink that is in it', () => {
+    const { from, to } = {
+      from: '/10-anos-depois-por-que-o-cameo-do-falcao-em-homem-formiga-e-o-melhor-do-mcu-2',
+      to: '/cinema/10-anos-depois-por-que-o-cameo-do-falcao-em-homem-formiga-e-o-melhor-do-mcu',
+    };
+    for (const path of [from, `${from}/amp`, `${from}/page/1`, `${from}/page/2`]) {
+      expect(legacyRedirect(path, new URLSearchParams()), path).toEqual({ to, status: 301 });
+    }
+  });
+
   it('sends no category to a segment that is not a page', () => {
     for (const segment of ['preview', 'media', 'api', 'tag', 'page', 'autor']) {
       expect(legacyRedirect(`/category/${segment}`, new URLSearchParams()), segment).toBeNull();

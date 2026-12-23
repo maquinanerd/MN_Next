@@ -137,6 +137,11 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
     if (entry) age(entry);
   }
 
+  /** Whether a change was reported after `begun`: a refresh begun then may not know of it. */
+  function outdated(key: string, begun: number): boolean {
+    return (changed.get(key)?.at ?? 0) > begun;
+  }
+
   function settle(key: string, value: T, policy: StorePolicy<T>, begun: number): T {
     const held = entries.get(key);
     if (held && policy.worseThan?.(value, held.value)) throw new KeptPreviousCopy(key);
@@ -152,15 +157,14 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
       staleMs: Math.max(0, policy.staleFor?.(value) ?? options.staleWhileRevalidateMs),
       failedAt: null,
     };
-    const last = changed.get(key);
-    if (last && last.at > begun) last.age(entry);
+    if (outdated(key, begun)) changed.get(key)?.age(entry);
     bounded(entries, key, entry);
     return value;
   }
 
   function refresh(key: string, produce: () => Promise<T>, policy: StorePolicy<T>): Promise<T> {
     const running = inflight.get(key);
-    if (running && (changed.get(key)?.at ?? 0) <= running.begun) return running.promise;
+    if (running && !outdated(key, running.begun)) return running.promise;
     if (running) {
       const waiting = queued.get(key);
       if (waiting) return waiting;
@@ -179,9 +183,12 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
       .then(produce)
       .then((value) => settle(key, value, policy, begun))
       .catch((err: unknown) => {
-        const entry = entries.get(key);
-        if (entry) entry.failedAt = now();
-        else bounded(failures, key, { at: now(), error: err });
+        // A change ends the pause after a failure, and a refresh older than it starts none.
+        if (!outdated(key, begun)) {
+          const entry = entries.get(key);
+          if (entry) entry.failedAt = now();
+          else bounded(failures, key, { at: now(), error: err });
+        }
         throw err;
       })
       .finally(() => {
@@ -209,19 +216,20 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
         }
         return { value: entry.value, state: 'stale' };
       }
-
-      try {
-        return { value: await refresh(key, produce, policy), state: 'miss' };
-      } catch (err) {
-        options.onBackgroundError?.(key, err);
-        return { value: entry.value, state: 'fallback' };
-      }
     }
-    // Nothing to serve. Right after a failure the same failure is the answer, at once: in an
-    // outage every request would otherwise spend another round of reads to learn it again.
+    // The request waits. With no copy, right after a failure the same failure is the answer, at
+    // once: in an outage every request would otherwise spend another round of reads to learn it.
     const failed = failures.get(key);
-    if (failed && now() - failed.at < options.retryAfterFailureMs) throw failed.error;
-    return { value: await refresh(key, produce, policy), state: 'miss' };
+    if (!entry && failed && now() - failed.at < options.retryAfterFailureMs) throw failed.error;
+    try {
+      return { value: await refresh(key, produce, policy), state: 'miss' };
+    } catch (err) {
+      // Looked up again: the refresh this one was queued behind may have stored a copy meanwhile.
+      const held = entries.get(key) ?? entry;
+      if (!held) throw err;
+      options.onBackgroundError?.(key, err);
+      return { value: held.value, state: 'fallback' };
+    }
   }
 
   return {

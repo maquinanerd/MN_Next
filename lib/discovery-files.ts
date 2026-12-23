@@ -39,7 +39,11 @@ function store<T>(): StaleCache<T> {
     staleWhileRevalidateMs: 0,
     retryAfterFailureMs: RETRY_MS,
     onBackgroundError: (label, err) => {
-      logger.error('discovery.kept-copy', { label, error: String(err) });
+      logger.error('discovery.kept-copy', {
+        label,
+        error: String(err),
+        correlationId: (isContentError(err) ? err.correlationId : undefined) ?? null,
+      });
     },
   });
 }

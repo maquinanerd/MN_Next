@@ -206,6 +206,11 @@ export function legacyRedirect(pathname: string, searchParams: URLSearchParams):
     return { to: `/${dated[1]}`, status: 301 };
   }
 
+  // `/{slug}/amp` and `/{slug}/page/N` of a permalink the table answers for, and the CMS does not.
+  const under = UNDER_A_PERMALINK.exec(path)?.[1];
+  const permalink = under ? TABLE.get(`/${under}`) : undefined;
+  if (permalink) return permalink;
+
   // Page N of a tag's or an author's old archive, whose page 1 is a page of this site.
   if (path !== asked && path.startsWith('/tag/')) {
     const to = safeInternalPath(path);

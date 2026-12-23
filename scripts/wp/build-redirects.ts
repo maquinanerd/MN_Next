@@ -361,8 +361,9 @@ async function main(): Promise<void> {
 
   // A chain (A→B, B→C) costs the reader two round trips and dilutes the signal.
   for (const [from, entry] of table) {
-    const next = table.get(normalise(entry.to));
-    if (next) table.set(from, { ...entry, to: next.to });
+    let to = entry.to;
+    for (let next = table.get(normalise(to)); next; next = table.get(normalise(to))) to = next.to;
+    if (to !== entry.to) table.set(from, { ...entry, to });
   }
 
   summary.counts.inc('kept', table.size);

@@ -139,10 +139,11 @@ export function withDeadline<T>(work: Promise<T>, signal: AbortSignal): Promise<
  * Measured against the stand-in CMS on 18/11/2026 (DECISIONS §7.33): a build made 1,507
  * reads; the same `/legado` request read 6 times on every visit.
  *
- * The same URL always gets the same id, so a portal log line (`kalel.read.error`,
- * `discovery.kept-copy`) still points at the read that failed. Nothing on Kal El's side
+ * The same URL always gets the same id, so a portal log line (`kalel.read.error`)
+ * still points at the read that failed. Nothing on Kal El's side
  * depends on it being unique: the CMS mints its own request id and does not record this
- * header. A `no-store` read never reaches the cache and keeps an id of its own per call.
+ * header. A `no-store` read never reaches the cache and keeps an id of its own per call,
+ * which the line that reports its failure carries.
  */
 export function readCorrelationId(url: string, req: Pick<ReadRequest, 'noStore' | 'correlationId'>): string {
   if (req.noStore) return req.correlationId ?? randomUUID();
