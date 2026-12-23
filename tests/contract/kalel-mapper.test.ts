@@ -136,7 +136,7 @@ describe('mapDocument', () => {
 
   describe('a paragraph that is only a YouTube URL', () => {
     const paragraph = (text: string): KalElDocumentNode =>
-      ({ type: 'paragraph', content: [{ type: 'text', text, marks: [] }] }) as unknown as KalElDocumentNode;
+      ({ type: 'paragraph', attrs: {}, content: [{ type: 'text', text, marks: [] }] }) as unknown as KalElDocumentNode;
     const map = (...nodes: KalElDocumentNode[]) => mapDocument(nodes, { media: ctx.media });
 
     it('becomes the video, not a bare link in the text (clayface-...-dcu-2)', () => {
@@ -235,7 +235,8 @@ describe('template and schema resolution', () => {
     expect(resolveSchemaType('standard', 'article')).toBe('NewsArticle');
     expect(resolveSchemaType('longform', 'article')).toBe('Article');
     expect(resolveSchemaType('urgent', 'article')).toBe('LiveBlogPosting');
-    expect(resolveSchemaType('list', 'list')).toBe('ItemList');
+    // An article about its items: a bare `ItemList` carried none.
+    expect(resolveSchemaType('list', 'list')).toBe('NewsArticle');
     expect(resolveSchemaType('standard', 'review')).toBe('Review');
   });
 });
@@ -315,6 +316,55 @@ describe('mapArticle', () => {
   it('recomputes reading time from the document', () => {
     const result = mapArticle(ARTICLE, context());
     expect(result?.article.readingMinutes).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('what the archive left in a story that is not the story', () => {
+  const pixel = { ...MEDIA, id: 'd9b430fc-0c38-4178-95f4-ce3e0c85cf00', width: 1, height: 1 };
+  const picture = { ...MEDIA, id: '28d4d43b-ca8e-4772-bc32-a497d1aa7349', width: 1650, height: 928 };
+  const icon = { ...MEDIA, id: '559c1928-06ad-4f57-8662-1e8d1e5e2bd3', width: 150, height: 150 };
+  const ctx = context({ media: new Map([MEDIA, pixel, picture, icon].map((m) => [m.id, mapMedia(m)])) });
+  const paragraph = (text: string): KalElDocumentNode => ({
+    type: 'paragraph',
+    attrs: {},
+    content: [{ type: 'text', text, marks: [] }],
+  });
+  const image = (mediaId: string): KalElDocumentNode => ({ type: 'image', attrs: { mediaId } });
+  const story = (nodes: KalElDocumentNode[], overrides: Record<string, unknown> = {}) => {
+    const dto = kalelArticleSchema.parse({ ...ARTICLE, document: { ...ARTICLE.document, nodes }, ...overrides });
+    const mapped = mapArticle(dto, ctx);
+    if (!mapped) throw new Error('the story did not map');
+    return mapped.article;
+  };
+
+  it('drops the code fence a story was pasted in, from the text and from its description', () => {
+    const fenced = [paragraph('```html'), paragraph('A ordem dos filmes de Star Wars.'), paragraph('```')];
+    const summary = { excerpt: '```html', seo: { ...ARTICLE.seo, metaDescription: '```html' } };
+    const { body, seo } = story(fenced, { ...summary, dek: null });
+    expect(body).toHaveLength(1);
+    expect(seo.description).toBe('A ordem dos filmes de Star Wars.');
+    // The dek, when the story has one, before its first paragraph — on the card too.
+    const withDek = story(fenced, { ...summary, dek: 'Da República ao Império.' });
+    expect([withDek.seo.description, withDek.excerpt]).toEqual([
+      'Da República ao Império.',
+      'Da República ao Império.',
+    ]);
+    // A fence inside a sentence is the writer's.
+    expect(story([paragraph('Use ```html no começo.')]).body).toHaveLength(1);
+  });
+
+  it('drops the one-pixel image of the old lazy load, not a small picture', () => {
+    const { body } = story([paragraph('Texto.'), image(pixel.id), image(icon.id)]);
+    expect(body.map((block) => block.type)).toEqual(['paragraph', 'image']);
+  });
+
+  it('shares a story with no cover by its first real picture', () => {
+    const nodes = [paragraph('Texto.'), image(icon.id), image(picture.id)];
+    const uncovered = { featuredMediaId: null };
+    expect(story(nodes, uncovered).seo.ogImage?.url).toBe(`/media/${picture.id}`);
+    expect(story([paragraph('Texto.'), image(icon.id)], uncovered).seo.ogImage).toBeUndefined();
+    // With a cover, the cover.
+    expect(story(nodes).seo.ogImage?.url).toBe(`/media/${MEDIA.id}`);
   });
 });
 

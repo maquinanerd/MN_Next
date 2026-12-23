@@ -15,10 +15,9 @@ import { previewAllows } from './preview';
  * the story went out whole under the metadata of one that does not exist.
  *
  * `article: null` is the CMS saying there is no such story. A failure to answer is thrown,
- * and a page must let it through, metadata included. For a story, which is cached, Next then
- * keeps the copy it had, or — none yet, or purged by a publication — answers a 500 it does
- * not cache; a `noindex` returned in its place would be cached with the page. An offer is
- * rendered on every request, and its error lasts that one request.
+ * and a page must let it through, metadata included. Both pages are cached: Next then keeps the
+ * copy it had, or — none yet, or purged by a publication — answers a 500 it does not cache; a
+ * `noindex` returned in its place would be cached with the page.
  */
 export const readStory = cache(async (slug: string): Promise<{ article: Article | null; preview: boolean }> => {
   const preview = await previewAllows(slug);

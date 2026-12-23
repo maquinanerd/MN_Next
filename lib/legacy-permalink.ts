@@ -55,11 +55,12 @@ export const legacyPath = cache(async (slug: string): Promise<string | null> => 
 
     return null;
   } catch (err) {
-    // A CMS outage must not turn a 404 into a 500, and must not be mistaken for "this
-    // URL never existed" either — it is logged so a spike is visible.
+    // Thrown, not answered: `null` is "no such address" and a 404, which is how a CMS outage
+    // told Google that whichever of the forty-one thousand old permalinks it asked for were
+    // gone. The error is a 500 for that one request, and the crawler comes back
+    // (docs/migration/DECISIONS.md §7.38). Logged, so a spike is visible.
     if (isContentError(err)) {
       logger.error('legacy.lookup_failed', { slug, kind: err.kind, correlationId: err.correlationId ?? null });
-      return null;
     }
     throw err;
   }

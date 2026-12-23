@@ -50,9 +50,11 @@ const DEGRADED_SECONDS = 60;
  * How long a file is kept, and when a new rendering does not replace the one held.
  *
  * - **Fresh** for `freshSeconds`; a degraded one for a minute.
- * - **Served stale while it refreshes**: the newest article file for 50 more minutes, so it
- *   is never more than an hour old while the CMS answers — the window its `revalidate` declared, and the news
- *   sitemap carries the last 48 hours every 5 minutes besides. Every other file holds
+ * - **Served stale while it refreshes**: the newest article file for 50 more minutes, so
+ *   its copy is never more than an hour old while the CMS answers. The lists it is made of come
+ *   from Next's data cache, which a publication purges; what no webhook announces — a story
+ *   unpublished — may take an hour or two to leave it. The news sitemap, which reads the CMS
+ *   itself, carries the last 48 hours every 5 minutes besides. Every other file holds
  *   stories two months old and more, which change only at the edges as new ones push them
  *   along; it is served stale for up to 23 more hours. Past that a request waits for the
  *   refresh — and still gets the old file if the refresh fails.
@@ -93,4 +95,9 @@ export function markNewestArticlesStale(): void {
  */
 export function markCategoriesStale(): void {
   sitemapFiles.markStale(sitemapKey('categories', 1));
+}
+
+/** And the authors file, by the same rule: it lists only authors with a story. */
+export function markAuthorsStale(): void {
+  sitemapFiles.markStale(sitemapKey('authors', 1));
 }

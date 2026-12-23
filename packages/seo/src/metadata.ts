@@ -10,8 +10,8 @@ import { absolute, articleUrl, type SeoContext } from './graph';
  * Never client-side tags. Two rules the news templates live or die by:
  *  - a paginated archive is canonical to *itself*; page 2 must never point at page 1, which
  *    is a different list;
- *  - search and the numbered pages of the home, the editorias and the tags are `noindex,
- *    follow` - crawlable, not indexable. The route says so (`noindex`).
+ *  - search and the numbered pages of every listing - the home, an editoria, a tag, an author,
+ *    the offers - are `noindex, follow`: crawlable, not indexable. The route says so (`noindex`).
  */
 
 const OG_FALLBACK: Image = {
@@ -26,7 +26,7 @@ const OG_FALLBACK: Image = {
  * its own canonical drops the one the layout declared unless it repeats it — which is how
  * every article and listing lost its RSS link.
  */
-function feedAlternate(ctx: SeoContext) {
+export function feedAlternate(ctx: SeoContext) {
   return { 'application/rss+xml': `${ctx.siteUrl}/feed.xml` };
 }
 
@@ -179,7 +179,7 @@ export function noindexMetadata(ctx: SeoContext, title: string, description: str
   return {
     title,
     description,
-    alternates: { canonical: absolute(ctx, path) },
+    alternates: { canonical: absolute(ctx, path), types: feedAlternate(ctx) },
     robots: { index: false, follow: true, nocache: true },
   };
 }

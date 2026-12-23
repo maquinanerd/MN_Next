@@ -71,6 +71,12 @@ interface Entry<T> {
   failedAt: number | null;
 }
 
+/** A refresh under way, and how many changes had been reported when it began. */
+interface Job<T> {
+  begun: number;
+  promise: Promise<T>;
+}
+
 export interface StaleCache<T> {
   /**
    * The value for `key`: from memory while fresh; from memory and refreshed in the
@@ -81,8 +87,17 @@ export interface StaleCache<T> {
    * Ends `key`'s freshness without touching its copy: the next request is answered from the
    * copy at once and refreshes it behind the answer — within the copy's stale window; past
    * it, the request waits as usual. Nothing runs until that request comes.
+   *
+   * It reaches a refresh already under way too, as `expire` does: that one may have read
+   * before the change, so its value is stored as no longer fresh, and whoever asks after the
+   * change gets a refresh begun after it.
    */
   markStale(key: string): void;
+  /**
+   * Ends `key`'s freshness and its stale window: the next request waits for a new value, and
+   * gets the copy only if that fails.
+   */
+  expire(key: string): void;
   /** Resolves once no refresh is in flight. */
   idle(): Promise<void>;
   clear(): void;
@@ -93,7 +108,13 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
   // Read on every call, not captured: a test that moves the system clock moves this one.
   const now = options.now ?? (() => Date.now());
   const entries = new Map<string, Entry<T>>();
-  const inflight = new Map<string, Promise<T>>();
+  const inflight = new Map<string, Job<T>>();
+  /** The refresh that follows one a change has outdated: begun when that one ends, never beside it. */
+  const queued = new Map<string, Promise<T>>();
+  /** Counts the changes reported, so a refresh knows whether one came after it began. */
+  let changes = 0;
+  /** The last change reported for a key, with or without a copy, and what it does to one. */
+  const changed = new Map<string, { at: number; age: (entry: Entry<T>) => void }>();
   /** The last failure of a key with no copy to fall back on, for the pause after it. */
   const failures = new Map<string, { at: number; error: unknown }>();
 
@@ -108,7 +129,20 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
     }
   }
 
-  function settle(key: string, value: T, policy: StorePolicy<T>): T {
+  function change(key: string, age: (entry: Entry<T>) => void): void {
+    changes += 1;
+    bounded(changed, key, { at: changes, age });
+    failures.delete(key);
+    const entry = entries.get(key);
+    if (entry) age(entry);
+  }
+
+  /** Whether a change was reported after `begun`: a refresh begun then may not know of it. */
+  function outdated(key: string, begun: number): boolean {
+    return (changed.get(key)?.at ?? 0) > begun;
+  }
+
+  function settle(key: string, value: T, policy: StorePolicy<T>, begun: number): T {
     const held = entries.get(key);
     if (held && policy.worseThan?.(value, held.value)) throw new KeptPreviousCopy(key);
     failures.delete(key);
@@ -116,34 +150,51 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
       entries.delete(key);
       return value;
     }
-    bounded(entries, key, {
+    const entry: Entry<T> = {
       value,
       storedAt: now(),
       freshMs: Math.max(0, policy.freshFor(value)),
       staleMs: Math.max(0, policy.staleFor?.(value) ?? options.staleWhileRevalidateMs),
       failedAt: null,
-    });
+    };
+    if (outdated(key, begun)) changed.get(key)?.age(entry);
+    bounded(entries, key, entry);
     return value;
   }
 
   function refresh(key: string, produce: () => Promise<T>, policy: StorePolicy<T>): Promise<T> {
     const running = inflight.get(key);
-    if (running) return running;
+    if (running && !outdated(key, running.begun)) return running.promise;
+    if (running) {
+      const waiting = queued.get(key);
+      if (waiting) return waiting;
+      const after = () => {
+        queued.delete(key);
+        return refresh(key, produce, policy);
+      };
+      const next = running.promise.then(after, after);
+      queued.set(key, next);
+      return next;
+    }
+    const begun = changes;
     // `produce` runs on a later tick, after the job is registered: a producer that throws
     // synchronously still settles the job, and the job still leaves `inflight`.
     const job = Promise.resolve()
       .then(produce)
-      .then((value) => settle(key, value, policy))
+      .then((value) => settle(key, value, policy, begun))
       .catch((err: unknown) => {
-        const entry = entries.get(key);
-        if (entry) entry.failedAt = now();
-        else bounded(failures, key, { at: now(), error: err });
+        // A change ends the pause after a failure, and a refresh older than it starts none.
+        if (!outdated(key, begun)) {
+          const entry = entries.get(key);
+          if (entry) entry.failedAt = now();
+          else bounded(failures, key, { at: now(), error: err });
+        }
         throw err;
       })
       .finally(() => {
         inflight.delete(key);
       });
-    inflight.set(key, job);
+    inflight.set(key, { begun, promise: job });
     return job;
   }
 
@@ -165,39 +216,50 @@ export function createStaleCache<T>(options: StaleCacheOptions): StaleCache<T> {
         }
         return { value: entry.value, state: 'stale' };
       }
-
-      try {
-        return { value: await refresh(key, produce, policy), state: 'miss' };
-      } catch (err) {
-        options.onBackgroundError?.(key, err);
-        return { value: entry.value, state: 'fallback' };
-      }
     }
-    // Nothing to serve. Right after a failure the same failure is the answer, at once: in an
-    // outage every request would otherwise spend another round of reads to learn it again.
+    // The request waits. With no copy, right after a failure the same failure is the answer, at
+    // once: in an outage every request would otherwise spend another round of reads to learn it.
     const failed = failures.get(key);
-    if (failed && now() - failed.at < options.retryAfterFailureMs) throw failed.error;
-    return { value: await refresh(key, produce, policy), state: 'miss' };
+    if (!entry && failed && now() - failed.at < options.retryAfterFailureMs) throw failed.error;
+    try {
+      return { value: await refresh(key, produce, policy), state: 'miss' };
+    } catch (err) {
+      // Looked up again: the refresh this one was queued behind may have stored a copy meanwhile.
+      const held = entries.get(key) ?? entry;
+      if (!held) throw err;
+      options.onBackgroundError?.(key, err);
+      return { value: held.value, state: 'fallback' };
+    }
   }
 
   return {
     get,
     markStale(key) {
-      const entry = entries.get(key);
-      if (!entry) return;
-      // The stale window counts from the end of freshness: moving that end back to the time
-      // of storage keeps the copy's age limit where it was, never later.
-      entry.staleMs = Math.max(0, entry.staleMs + entry.freshMs - (now() - entry.storedAt));
-      entry.storedAt = now();
-      entry.freshMs = 0;
-      entry.failedAt = null;
+      change(key, (entry) => {
+        // The stale window counts from the end of freshness: moving that end back to the time
+        // of storage keeps the copy's age limit where it was, never later.
+        entry.staleMs = Math.max(0, entry.staleMs + entry.freshMs - (now() - entry.storedAt));
+        entry.storedAt = now();
+        entry.freshMs = 0;
+        entry.failedAt = null;
+      });
+    },
+    expire(key) {
+      change(key, (entry) => {
+        entry.freshMs = 0;
+        entry.staleMs = 0;
+        entry.failedAt = null;
+      });
     },
     async idle() {
-      while (inflight.size > 0) await Promise.allSettled([...inflight.values()]);
+      while (inflight.size + queued.size > 0) {
+        await Promise.allSettled([...[...inflight.values()].map((job) => job.promise), ...queued.values()]);
+      }
     },
     clear() {
       entries.clear();
       failures.clear();
+      changed.clear();
     },
     size: () => entries.size,
   };

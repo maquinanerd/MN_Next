@@ -94,6 +94,25 @@ export const EDITORIAS: Record<EditoriaSlug, Editoria> = {
 };
 
 /**
+ * What each editoria covers, for the results page: used while the CMS has no description of its
+ * own for the category. "Tudo sobre Cinema no Máquina Nerd." said nothing a title did not.
+ */
+export const EDITORIA_DESCRICOES: Record<EditoriaSlug, string> = {
+  cinema:
+    'Notícias de cinema no Máquina Nerd: estreias, trailers, elencos, bilheteria e bastidores dos filmes da Marvel, da DC, de Star Wars e de todos os gêneros.',
+  'series-e-tv':
+    'Notícias de séries e TV no Máquina Nerd: estreias, novas temporadas, renovações, cancelamentos e o que chega à Netflix, à HBO, ao Prime Video e ao Disney+.',
+  games:
+    'Notícias de games no Máquina Nerd: lançamentos, trailers, atualizações e novidades de PlayStation, Xbox, Nintendo e PC.',
+  quadrinhos:
+    'Notícias de quadrinhos no Máquina Nerd: DC Comics, Marvel Comics, mangás e editoras independentes, dos lançamentos às grandes sagas.',
+  animes: 'Notícias de animes no Máquina Nerd: lançamentos, novas temporadas, filmes, shonen e adaptações de mangás.',
+  videos: 'Vídeos de cultura pop no Máquina Nerd: trailers, entrevistas e clipes de cinema, séries, games e animes.',
+  especiais:
+    'Especiais do Máquina Nerd: reportagens, críticas e listas sobre cinema, séries, games, quadrinhos e animes.',
+};
+
+/**
  * The tags that are topic hubs: every editoria's subjects, the filters under its title.
  *
  * Only these go in the tag sitemap, and only those indexable (lib/content/tags.ts). The

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { parseRenditionFile, type Rendition } from '@mn/seo';
 
 import { correlationId, logger } from '../../../../lib/logger';
-import { IMMUTABLE, mediaSource } from '../../../../lib/media-proxy';
+import { IMMUTABLE, mediaSource, unavailable } from '../../../../lib/media-proxy';
 import {
   MAX_INPUT_BYTES,
   QueueDeadlineError,
@@ -97,7 +97,7 @@ async function draw(id: string, rendition: Rendition, signal: AbortSignal, cid: 
     // The reader went away, or the deadline passed, or the CMS did, halfway through.
     if (signal.aborted) return new NextResponse(null, { status: 499 });
     logger.warn('media.fetch-failed', { correlationId: cid, mediaId: id, error: String(err) });
-    return new NextResponse('Upstream unavailable', { status: 502 });
+    return unavailable(502);
   }
   if (!input) return new NextResponse('Image too large', { status: 422 });
 

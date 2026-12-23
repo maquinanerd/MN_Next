@@ -2,8 +2,15 @@ import { notFound } from 'next/navigation';
 import { isEditoriaSlug, type SitemapEntry, type SitemapKind } from '@mn/content';
 import { urlSet } from '@mn/seo';
 
-import { discoveryCacheControl, editoriaHasArticles, isContentError, repo } from '../../../lib/content';
+import {
+  authorHasArticles,
+  discoveryCacheControl,
+  editoriaHasArticles,
+  isContentError,
+  repo,
+} from '../../../lib/content';
 import { indexableHubTags } from '../../../lib/content/tags';
+import { temporarilyUnavailable } from '../../../lib/discovery-files';
 import { logger } from '../../../lib/logger';
 import { seoContext } from '../../../lib/seo-context';
 import { freshSeconds, sitemapFiles, sitemapKey, sitemapPolicy, type SitemapFile } from '../../../lib/sitemap-cache';
@@ -53,10 +60,7 @@ export async function GET(_request: Request, ctx: { params: Promise<{ kind: stri
   } catch (err) {
     if (!isContentError(err) || err.kind !== 'unavailable') throw err;
     logger.error('discovery.unavailable', { label: `sitemap-${key}`, correlationId: err.correlationId ?? null });
-    return new Response('Sitemap temporarily unavailable', {
-      status: 503,
-      headers: { 'retry-after': '120', 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' },
-    });
+    return temporarilyUnavailable();
   }
 
   // A page past the end is a 404, not an empty file a crawler would keep re-fetching.
@@ -65,7 +69,7 @@ export async function GET(_request: Request, ctx: { params: Promise<{ kind: stri
   return new Response(file.body, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
-      // An hour (ten minutes for the newest file); a minute while degraded (`discovery`).
+      // An hour (ten minutes for the newest file); a minute while degraded.
       'cache-control': discoveryCacheControl(file.degraded, freshSeconds(kind, page)),
       'x-sitemap-cache': state,
     },
@@ -81,7 +85,15 @@ async function render(kind: SitemapKind, page: number): Promise<SitemapFile | nu
   }
 
   const listed = await repo().listSitemap(kind, String(page));
-  if (kind === 'categories') return withStories(listed.entries);
+  if (kind === 'categories') {
+    return withStories(listed.entries, async (path) => {
+      const slug = path.replace(/^\//, '');
+      return isEditoriaSlug(slug) && (await editoriaHasArticles(slug));
+    });
+  }
+  if (kind === 'authors') {
+    return withStories(listed.entries, (path) => authorHasArticles(path.replace(/^\/autor\//, '')));
+  }
   if (kind === 'articles' && listed.entries.length === 0 && page > 1) return null;
   return { body: urlSet(seoContext(), listed.entries), entries: listed.entries.length, degraded: false };
 }
@@ -90,27 +102,28 @@ async function render(kind: SitemapKind, page: number): Promise<SitemapFile | nu
 const PROBES_AT_ONCE = 5;
 
 /**
- * The categories file lists only what the page serves: an editoria (any other CMS category
- * is a 404 at `/{slug}`) with a story (an empty one is `noindex`, `editoriaHasArticles`). A
- * sitemap must not submit what the page refuses.
+ * The categories and the authors files list only what the page serves: an editoria (any other
+ * CMS category is a 404 at `/{slug}`) or an author, with a story — an empty one is `noindex`
+ * (`editoriaHasArticles`, `authorHasArticles`). A sitemap must not submit what the page refuses.
  *
- * A probe the CMS fails keeps its editoria, as before this check, logs it and marks the file
+ * A probe the CMS fails keeps its entry, as before this check, logs it and marks the file
  * degraded, so the next request tries again in a minute instead of an hour; a category the
  * CMS no longer has is left out, as its page is a 404. Anything else is a bug and fails the
  * file, which keeps the last good copy (`lib/sitemap-cache.ts`).
  */
-async function withStories(entries: SitemapEntry[]): Promise<SitemapFile> {
+async function withStories(
+  entries: SitemapEntry[],
+  hasStories: (path: string) => Promise<boolean>,
+): Promise<SitemapFile> {
   let degraded = false;
   const probe = async (entry: SitemapEntry): Promise<SitemapEntry | null> => {
-    const slug = entry.path.replace(/^\//, '');
-    if (!isEditoriaSlug(slug)) return null;
     try {
-      return (await editoriaHasArticles(slug)) ? entry : null;
+      return (await hasStories(entry.path)) ? entry : null;
     } catch (err) {
       if (isContentError(err) && err.kind === 'not_found') return null;
       if (!isContentError(err) || err.kind !== 'unavailable') throw err;
       degraded = true;
-      logger.warn('sitemap.category-probe-failed', { slug, correlationId: err.correlationId ?? null });
+      logger.warn('sitemap.probe-failed', { path: entry.path, correlationId: err.correlationId ?? null });
       return entry;
     }
   };

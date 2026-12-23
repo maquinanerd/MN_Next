@@ -24,6 +24,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     path: '/ofertas',
     page,
     pagination: 'query',
+    // As in the other listings: a numbered page is a slice whose stories shift.
+    noindex: page > 1,
   });
 }
 
@@ -42,7 +44,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Promi
           collectionNode(ctx, {
             name: 'Ofertas',
             description: 'Ofertas selecionadas pela redação.',
-            url: absolute(ctx, '/ofertas'),
+            url: absolute(ctx, page > 1 ? `/ofertas?page=${page}` : '/ofertas'),
             items: result.items,
           }),
           breadcrumbNode(ctx, [{ label: 'Home', href: '/' }, { label: 'Ofertas' }]),

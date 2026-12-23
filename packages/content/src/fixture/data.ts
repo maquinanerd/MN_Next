@@ -359,7 +359,6 @@ const seeds: Seed[] = [
     alt: 'Sala de cinema vazia',
     hours: 30,
     template: 'list',
-    schemaType: 'ItemList',
   },
   {
     slug: 'dez-filmes-para-ver-em-setembro',

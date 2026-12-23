@@ -4,8 +4,10 @@ import { editorialUpdatedAt, fixtureArticles, type Article } from '@mn/content';
 import {
   articleMetadata,
   articleNode,
+  buildGraph,
   coverVariant,
   parseRenditionFile,
+  noindexMetadata,
   sitemapIndex,
   socialVariant,
   urlSet,
@@ -176,6 +178,30 @@ describe('what the page announces', () => {
     expect(articleMetadata(ctx, article()).alternates?.types).toEqual({
       'application/rss+xml': 'https://www.maquinanerd.com.br/feed.xml',
     });
+  });
+});
+
+describe('what the page announces, on 2026-12-22', () => {
+  it('keeps the RSS feed on a page that is not indexed', () => {
+    expect(noindexMetadata(ctx, 'Busca', 'Resultados da busca.', '/busca').alternates?.types).toEqual({
+      'application/rss+xml': 'https://www.maquinanerd.com.br/feed.xml',
+    });
+  });
+
+  it('gives Google no search address to index', () => {
+    // `/busca?q={search_term_string}` was in the index, read off the `SearchAction`.
+    expect(JSON.stringify(buildGraph(ctx, []))).not.toContain('/busca');
+  });
+
+  it('shows the picture a story shares when it has no cover, and none when it has neither', () => {
+    const picture = { url: `/media/${MEDIA_ID}`, width: 1650, height: 928, alt: 'Cena' };
+    const base = article({ cover: null });
+    const shared = articleNode(ctx, { ...base, seo: { ...base.seo, ogImage: picture } }) as {
+      image?: { url: string }[];
+    };
+    expect(shared.image?.[0]?.url).toBe(`https://www.maquinanerd.com.br/media/${MEDIA_ID}/16x9-v1.jpg`);
+    const { ogImage: _none, ...seo } = base.seo;
+    expect(articleNode(ctx, { ...base, seo })).not.toHaveProperty('image');
   });
 });
 

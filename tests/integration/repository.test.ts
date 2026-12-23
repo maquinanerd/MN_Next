@@ -50,6 +50,34 @@ function repository(handler: Handler) {
   return { repo: new KalElContentRepository({ transport }), fetchImpl, logs };
 }
 
+describe('a fresh read', () => {
+  it('passes Next its data cache by for the story list, and only for it', async () => {
+    const { repo, fetchImpl } = repository(
+      (url) => taxonomyRoutes(url) ?? json({ items: [ARTICLE_SUMMARY], nextCursor: null, total: 1 }),
+    );
+    const caches = () => {
+      const seen = fetchImpl.mock.calls.map(([input, init]) => ({
+        list: new URL(String(input)).pathname.split('/').pop(),
+        noStore: init?.cache === 'no-store',
+      }));
+      fetchImpl.mockClear();
+      return { stories: seen.filter((c) => c.list === 'articles'), rest: seen.filter((c) => c.list !== 'articles') };
+    };
+
+    await repo.listRecentNews(new Date(0), 30, { fresh: true });
+    const news = caches();
+    expect(news.stories.map((c) => c.noStore)).toEqual([true]);
+    expect(news.rest.length).toBeGreaterThan(0);
+    expect(news.rest.every((c) => !c.noStore)).toBe(true);
+    await repo.countSitemapPages({ fresh: true });
+    expect(caches().stories.map((c) => c.noStore)).toEqual([true]);
+
+    await repo.listRecentNews(new Date(0), 30);
+    await repo.countSitemapPages();
+    expect(caches().stories.map((c) => c.noStore)).toEqual([false, false]);
+  });
+});
+
 describe('KalElContentRepository article resolution', () => {
   it('uses the slug filter when the CMS honours it', async () => {
     const seen: string[] = [];
@@ -360,6 +388,40 @@ describe('KalElContentRepository resilience', () => {
     });
     // The operator's signal that the CMS is out (docs/migration/RUNBOOK.md).
     expect(logs).toEqual(['kalel.read.error']);
+  });
+
+  it.each([
+    { read: 'a tag', collection: '/tags', call: (r: KalElContentRepository) => r.getTag(TAG.slug, 1) },
+    { read: 'a tag', collection: '/articles', call: (r: KalElContentRepository) => r.getTag(TAG.slug, 1) },
+    { read: 'an author', collection: '/authors', call: (r: KalElContentRepository) => r.getAuthor(AUTHOR.slug, 1) },
+    { read: 'an author', collection: '/articles', call: (r: KalElContentRepository) => r.getAuthor(AUTHOR.slug, 1) },
+    { read: 'a redirect', collection: '/tags', call: (r: KalElContentRepository) => r.findTags([TAG.slug]) },
+    {
+      read: 'the news',
+      collection: '/articles',
+      call: (r: KalElContentRepository) => r.listRecentNews(new Date(0), 9),
+    },
+    { read: 'the index', collection: '/articles', call: (r: KalElContentRepository) => r.countSitemapPages() },
+  ])('reads a 404 for $collection under $read as the CMS out of reach', async ({ collection, call }) => {
+    for (const body of [KAL_EL_NOT_FOUND, PROXY_NOT_FOUND]) {
+      const { repo } = repository((url) =>
+        url.pathname.endsWith(collection)
+          ? new Response(body, { status: 404 })
+          : (taxonomyRoutes(url) ?? json({ items: [ARTICLE_SUMMARY], nextCursor: null, total: 1 })),
+      );
+      await expect(call(repo)).rejects.toMatchObject({ kind: 'unavailable', status: 404 });
+    }
+  });
+
+  it('says an image is gone only when Kal El says so, for its record and for its bytes', async () => {
+    let body = KAL_EL_NOT_FOUND;
+    const { repo } = repository(() => new Response(body, { status: 404 }));
+    expect(await repo.getMedia(MEDIA.id)).toBeNull();
+    expect((await repo.mediaBytes(MEDIA.id)).status).toBe(404);
+
+    body = PROXY_NOT_FOUND;
+    await expect(repo.getMedia(MEDIA.id)).rejects.toMatchObject({ kind: 'unavailable', status: 404 });
+    await expect(repo.mediaBytes(MEDIA.id)).rejects.toMatchObject({ kind: 'unavailable', status: 404 });
   });
 
   it('reports a paginated listing without inventing a total it cannot know', async () => {

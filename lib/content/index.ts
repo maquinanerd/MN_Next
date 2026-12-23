@@ -5,5 +5,5 @@
  */
 export * from './repo';
 export * from './pages';
-export { EDITORIAS, NAV, NOTICIAS, footerProps } from './editorias';
+export { EDITORIAS, EDITORIA_DESCRICOES, NAV, NOTICIAS, footerProps } from './editorias';
 export { toChamada, toChamadas, toMateria, toBlocos, withAds, withRelatedInline, assuntoOf } from './map';

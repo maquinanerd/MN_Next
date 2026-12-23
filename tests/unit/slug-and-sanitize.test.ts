@@ -37,10 +37,20 @@ describe('safeSlugParam', () => {
     ['UPPER_CASE'],
     ['with space'],
     ['-leading'],
-    ['trailing-'],
+    ['two--hyphens'],
+    ['trailing--'],
     ['%2e%2e%2fadmin'],
   ])('rejects %s', (value) => {
     expect(safeSlugParam(value)).toBeNull();
+  });
+
+  it('accepts the one hyphen the 120-character cut leaves at the end of two published slugs', () => {
+    const cut = slugify(
+      'Crossover é possível? Supervisor de Superman aumenta expectativas para encontro de Robert Pattinson Batman e Superman do DCU',
+    );
+    expect(cut).toHaveLength(120);
+    expect(cut.endsWith('-')).toBe(true);
+    expect(safeSlugParam(cut)).toBe(cut);
   });
 
   it('rejects an undecodable escape instead of throwing', () => {

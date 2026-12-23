@@ -2,11 +2,20 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isReservedTag, safeSlugParam } from '@mn/content';
 import { EmptyState } from '@mn/ui';
-import { JsonLd, breadcrumbNode, buildGraph, listingMetadata, noindexMetadata } from '@mn/seo';
+import {
+  JsonLd,
+  absolute,
+  breadcrumbNode,
+  buildGraph,
+  collectionNode,
+  listingMetadata,
+  noindexMetadata,
+} from '@mn/seo';
 
 import { Header } from '../../../components/Chrome';
 import { FeedSection } from '../../../components/Feed';
-import { agora, listView, parsePageQuery, repo } from '../../../lib/content';
+import { readTag } from '../../../lib/archives';
+import { agora, listView, parsePageQuery } from '../../../lib/content';
 import { MIN_INDEXABLE_TAG, tagArticleCount } from '../../../lib/content/tags';
 import { seoContext } from '../../../lib/seo-context';
 
@@ -19,6 +28,10 @@ import { seoContext } from '../../../lib/seo-context';
  * (lib/content/tags.ts), by the same count the tag sitemap uses.
  */
 export const revalidate = 300;
+
+/** What the archive holds, for the results page and the `CollectionPage` node. */
+const descricao = (assunto: string) =>
+  `Notícias sobre ${assunto}: todas as matérias do Máquina Nerd sobre o assunto, da mais recente para a mais antiga.`;
 
 type Params = { slug: string };
 type Search = { page?: string | string[] };
@@ -34,9 +47,8 @@ export async function generateMetadata({
   const page = parsePageQuery((await searchParams).page);
   const ctx = seoContext();
   if (!slug || isReservedTag(slug)) return { title: 'Tag não encontrada', robots: { index: false } };
-  const result = await repo()
-    .getTag(slug, 1)
-    .catch(() => null);
+  // No `catch`: only a tag the CMS says is not there is "não encontrada" (`readTag`).
+  const result = await readTag(slug, page);
   if (!result) return { title: 'Tag não encontrada', robots: { index: false } };
   if (page > 1) {
     return noindexMetadata(
@@ -48,7 +60,7 @@ export async function generateMetadata({
   }
   return listingMetadata(ctx, {
     title: result.tag.name,
-    description: `Todas as matérias do Máquina Nerd sobre ${result.tag.name}.`,
+    description: descricao(result.tag.name),
     path: `/tag/${slug}`,
     noindex: tagArticleCount(result) < MIN_INDEXABLE_TAG,
   });
@@ -65,7 +77,7 @@ export default async function TagPage({
   if (!slug || isReservedTag(slug)) notFound();
   const page = parsePageQuery((await searchParams).page);
 
-  const result = await repo().getTag(slug, page);
+  const result = await readTag(slug, page);
   if (!result) notFound();
   if (page > 1 && result.items.length === 0) notFound();
 
@@ -75,7 +87,15 @@ export default async function TagPage({
   return (
     <>
       <JsonLd
-        graph={buildGraph(ctx, [breadcrumbNode(ctx, [{ label: 'Home', href: '/' }, { label: result.tag.name }])])}
+        graph={buildGraph(ctx, [
+          collectionNode(ctx, {
+            name: result.tag.name,
+            description: descricao(result.tag.name),
+            url: absolute(ctx, page > 1 ? `/tag/${slug}?page=${page}` : `/tag/${slug}`),
+            items: result.items,
+          }),
+          breadcrumbNode(ctx, [{ label: 'Home', href: '/' }, { label: result.tag.name }]),
+        ])}
       />
       <Header />
       <main id="conteudo" className="wrap pt-20 tab:pt-32">

@@ -31,7 +31,7 @@ const HUB_READS = 4;
  *
  * A hub the CMS fails to answer for is left out and logged, and the result says `degraded`
  * so the file is cached briefly: one flaky read must not turn the whole sitemap into a 500.
- * Only an outage, as in `discovery()`: a contract violation or a bug of our own is thrown,
+ * Only an outage: a contract violation or a bug of our own is thrown,
  * because an empty file served with a 200 would hide it.
  */
 export async function indexableHubTags(): Promise<{ slugs: string[]; degraded: boolean }> {

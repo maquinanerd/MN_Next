@@ -64,14 +64,9 @@ export const RENAMED_DESKS: Record<string, string> = {
   reviews: '/tag/reviews',
 };
 
-/**
- * Reserved first path segments. `/[categoria]` is a catch-all, so anything that is also a
- * real route must never be read as an editoria — `/busca` is not an editoria named "busca".
- */
-export const RESERVED_SEGMENTS = new Set([
+/** The first segments that are a page by themselves: `/tag` and `/preview` are not. */
+export const SECTION_PAGES: ReadonlySet<string> = new Set([
   OFFER_SEGMENT,
-  'autor',
-  'tag',
   'busca',
   'newsletter',
   'sobre',
@@ -81,6 +76,16 @@ export const RESERVED_SEGMENTS = new Set([
   'termos-de-uso',
   'cookies',
   'acessibilidade',
+]);
+
+/**
+ * Reserved first path segments. `/[categoria]` is a catch-all, so anything that is also a
+ * real route must never be read as an editoria — `/busca` is not an editoria named "busca".
+ */
+export const RESERVED_SEGMENTS = new Set([
+  ...SECTION_PAGES,
+  'autor',
+  'tag',
   'publicidade',
   'page',
   'preview',

@@ -76,20 +76,23 @@ faltar qualquer uma — inclusive `TRUST_PROXY`, que precisa ser respondida expl
 
 ## 2. Observação
 
-| Sinal                        | Onde        | O que significa                                                |
-| ---------------------------- | ----------- | -------------------------------------------------------------- |
-| `GET /api/health`            | balanceador | processo vivo. Não depende do CMS de propósito                 |
-| `GET /api/health?ready=1`    | operador    | ambiente válido, token aceito e contrato do Kal El (abaixo)    |
-| `content.optional-degraded`  | log         | um módulo opcional caiu; a página continuou                    |
-| `kalel.contract.violation`   | log         | o CMS mudou de formato. **Alerta**                             |
-| `kalel.read.cached-unusable` | log         | resposta 200 recusada; nova tentativa sob outra chave (abaixo) |
-| `kalel.read.error`           | log         | indisponibilidade do CMS                                       |
-| `kalel.read.rate-limited`    | log         | o Kal El recusou o token por excesso de chamadas. **Alerta**   |
-| `revalidate.rejected`        | log         | webhook com assinatura ou evento inválido. Investigar          |
-| `revalidate.duplicate`       | log         | reentrega normal. Não é erro                                   |
-| `preview.rejected`           | log         | token de preview inválido ou expirado                          |
-| `rum.metric`                 | log         | Core Web Vitals por template e editoria                        |
-| `discovery.degraded`         | log         | feed ou sitemap renderizado vazio por falha do CMS. **Alerta** |
+| Sinal                        | Onde        | O que significa                                                                            |
+| ---------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| `GET /api/health`            | balanceador | processo vivo. Não depende do CMS de propósito                                             |
+| `GET /api/health?ready=1`    | operador    | ambiente válido, token aceito e contrato do Kal El (abaixo)                                |
+| `content.optional-degraded`  | log         | um módulo opcional caiu; a página continuou                                                |
+| `kalel.contract.violation`   | log         | o CMS mudou de formato. **Alerta**                                                         |
+| `kalel.read.cached-unusable` | log         | resposta 200 recusada; nova tentativa sob outra chave (abaixo)                             |
+| `kalel.read.error`           | log         | indisponibilidade do CMS                                                                   |
+| `kalel.read.rate-limited`    | log         | o Kal El recusou o token por excesso de chamadas. **Alerta**                               |
+| `revalidate.rejected`        | log         | webhook com assinatura ou evento inválido. Investigar                                      |
+| `revalidate.duplicate`       | log         | reentrega normal. Não é erro                                                               |
+| `preview.rejected`           | log         | token de preview inválido ou expirado                                                      |
+| `rum.metric`                 | log         | Core Web Vitals por template e editoria                                                    |
+| `discovery.kept-copy`        | log         | índice, news-sitemap ou feed na última cópia boa. **Alerta** se repetir por mais de 15 min |
+| `discovery.unavailable`      | log         | sitemap ou feed em 503: CMS fora e nenhuma cópia ainda. **Alerta**                         |
+| `legacy.lookup_failed`       | log         | endereço antigo em 500 (não 404) porque o CMS falhou                                       |
+| `sitemap.probe-failed`       | log         | editoria ou autor mantido no sitemap sem conferir; nova tentativa em 1 min                 |
 
 Toda linha é JSON com `event`, `time` e um `correlationId` quando existe um. Segredos são
 removidos na saída; nenhum log carrega token.
@@ -420,7 +423,7 @@ O que a primeira passada faz sem falhar, por decisão (DECISIONS §7.16 e §7.18
 - **Depois:** `WP_ARCHIVE_DUMP=… pnpm redirects:build --source archive --auto-desk --apply`
   (as exceções que a regra de runtime não cobre: slugs cortados em 120 caracteres,
   percent-escapes e o endereço antigo das cópias; sem `KAL_EL_*` no ambiente ele lê só o
-  arquivo), commit de `data/legacy-redirects.json` e redeploy do portal; `pnpm urls:verify`
+  arquivo; as regras que já estão na tabela ficam), commit de `data/legacy-redirects.json` e redeploy do portal; `pnpm urls:verify`
   sobre todos os endereços antigos; `RATE_LIMIT_MAX` removido das variáveis do Kal El e
   redeploy.
 - **Uma vez hospedadas as imagens de terceiros, todo `--apply` precisa de
@@ -450,11 +453,11 @@ com código não-zero se qualquer URL terminar em 404, loop ou mais hops que o p
 **o build falha** — e isso é intencional: publicar estaticamente uma editoria vazia é pior
 que um deploy que não acontece, porque a editoria vazia fica no CDN.
 
-As exceções são `/feed.xml` e `/news-sitemap.xml`, que degradam para um documento válido
-e vazio, com `cache-control` curto para que a próxima revalidação repare. O motivo é
-assimétrico e vale dizer: uma página tem estado de erro, um feed não tem. Um feed que
-explode derruba o deploy inteiro; um feed vazio por cinco minutos não derruba nada, e a
-linha `discovery.degraded` no log é o que faz alguém olhar.
+`/sitemap.xml`, `/news-sitemap.xml` e `/feed.xml` não entram no build: são montados no primeiro
+pedido e guardados na memória do processo (`lib/discovery-files.ts`). Com o CMS fora eles respondem a
+última cópia boa; sem cópia nenhuma — os primeiros minutos depois de um deploy — respondem 503 com
+`Retry-After`. Nunca saem vazios: um arquivo vazio com 200 diz ao Google que não há nada
+([DECISIONS §7.38](./DECISIONS.md)).
 
 Antes de rodar um build de produção, confira `GET /v1/health` no CMS.
 

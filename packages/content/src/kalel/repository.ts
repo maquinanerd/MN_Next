@@ -29,6 +29,7 @@ import {
   windowOffsets,
   type ArticleRelations,
   type ContentRepository,
+  type FreshRead,
   type ListWindow,
 } from '../repository';
 import { RENAMED_DESKS } from '../site';
@@ -58,7 +59,7 @@ import {
   mapTag,
   type MapperContext,
 } from './mapper';
-import { KalElTransport } from './transport';
+import { KalElTransport, type ReadRequest } from './transport';
 import { SITEMAP_PAGE_SIZE } from '../sitemap-page-size';
 
 /**
@@ -200,19 +201,6 @@ function listCache(
   return window?.cache === 'story' ? { tags: [], revalidate: REVALIDATE.article } : { tags, revalidate };
 }
 
-/**
- * A 404 for a whole collection is the CMS out of reach — a proxy answering for it, a wrong
- * base URL — never an empty one, and never "no such editoria" or "no such story": that
- * verdict takes a page out of the index, and belongs to a list that arrived without it.
- */
-async function answered<T>(read: Promise<T>): Promise<T> {
-  try {
-    return await read;
-  } catch (err) {
-    throw err instanceof ContentError && err.kind === 'not_found' ? outOfReach(err) : err;
-  }
-}
-
 /** A 404 that says nothing about what was asked for. */
 function outOfReach(err: ContentError): ContentError {
   return ContentError.unavailable(err.message, { correlationId: err.correlationId, status: err.status, cause: err });
@@ -228,10 +216,27 @@ export class KalElContentRepository implements ContentRepository {
     this.mediaUrl = opts.mediaUrl ?? defaultMediaUrl;
   }
 
+  /**
+   * A read of a whole collection — a listing, the taxonomy, the media by id.
+   *
+   * A 404 for one is the CMS out of reach — a proxy answering for it, a wrong base URL —
+   * never an empty one, and never "no such editoria", tag or story: that verdict takes a page
+   * out of the index, and belongs to a list that arrived without it. Everything a page is
+   * built from goes through here, so `not_found` leaves this repository only for one story, or for an editoria
+   * missing from a list that did arrive.
+   */
+  private async list<T extends z.ZodTypeAny>(schema: T, req: ReadRequest): Promise<z.infer<T>> {
+    try {
+      return await this.transport.read(schema, req);
+    } catch (err) {
+      throw err instanceof ContentError && err.kind === 'not_found' ? outOfReach(err) : err;
+    }
+  }
+
   // ---------------------------------------------------------------- taxonomy
 
   private async fetchCategories(): Promise<Category[]> {
-    const rows = await this.transport.read(z.array(kalelCategorySchema), {
+    const rows = await this.list(z.array(kalelCategorySchema), {
       path: this.transport.sitePath('/categories'),
       tags: [TAG.taxonomy],
       revalidate: REVALIDATE.taxonomy,
@@ -247,7 +252,7 @@ export class KalElContentRepository implements ContentRepository {
   private async fetchTagsByIds(ids: Iterable<string>): Promise<Map<string, DomainTag>> {
     const pages = await Promise.all(
       idChunks(ids).map((chunk) =>
-        this.transport.read(z.array(kalelTagSchema), {
+        this.list(z.array(kalelTagSchema), {
           path: this.transport.sitePath('/tags'),
           query: { ids: chunk.join(',') },
           tags: [TAG.taxonomy],
@@ -261,7 +266,7 @@ export class KalElContentRepository implements ContentRepository {
   /** One tag by its exact slug, re-checked: an instance without the filter returns them all. */
   private async fetchTagBySlug(slug: string): Promise<DomainTag | null> {
     if (!isValidSlug(slug)) return null;
-    const rows = await this.transport.read(z.array(kalelTagSchema), {
+    const rows = await this.list(z.array(kalelTagSchema), {
       path: this.transport.sitePath('/tags'),
       query: { slug },
       tags: [TAG.taxonomy],
@@ -275,7 +280,7 @@ export class KalElContentRepository implements ContentRepository {
   }
 
   private async fetchAuthorRows(): Promise<KalElAuthor[]> {
-    return this.transport.read(z.array(kalelAuthorSchema), {
+    return this.list(z.array(kalelAuthorSchema), {
       path: this.transport.sitePath('/authors'),
       tags: [TAG.taxonomy],
       revalidate: REVALIDATE.taxonomy,
@@ -284,7 +289,7 @@ export class KalElContentRepository implements ContentRepository {
 
   private async fetchEntities(): Promise<Map<string, KalElEntity>> {
     try {
-      const rows = await this.transport.read(z.array(kalelEntitySchema), {
+      const rows = await this.list(z.array(kalelEntitySchema), {
         path: this.transport.sitePath('/entities'),
         tags: [TAG.taxonomy],
         revalidate: REVALIDATE.taxonomy,
@@ -312,7 +317,7 @@ export class KalElContentRepository implements ContentRepository {
 
     const pages = await Promise.all(
       chunks.map((chunk) =>
-        this.transport.read(kalelMediaListSchema, {
+        this.list(kalelMediaListSchema, {
           path: this.transport.sitePath('/media'),
           query: { ids: chunk.join(',') },
           tags: [TAG.media],
@@ -343,7 +348,7 @@ export class KalElContentRepository implements ContentRepository {
     const index = new Map<string, Image>();
     let offset = 0;
     for (let page = 0; page < MAX_MEDIA_PAGES; page += 1) {
-      const res = await this.transport.read(kalelMediaListSchema, {
+      const res = await this.list(kalelMediaListSchema, {
         path: this.transport.sitePath('/media'),
         query: { limit: MEDIA_PAGE_SIZE, offset },
         tags: [TAG.media],
@@ -401,7 +406,7 @@ export class KalElContentRepository implements ContentRepository {
     const entries: IndexEntry[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < MAX_INDEX_PAGES; page += 1) {
-      const res = await this.transport.read(kalelArticleListSchema, {
+      const res = await this.list(kalelArticleListSchema, {
         path: this.transport.sitePath('/articles'),
         query: { status: 'published', ...PUBLISHED_ORDER, limit: INDEX_PAGE_SIZE, ...(cursor ? { cursor } : {}) },
         tags: [TAG.sitemap],
@@ -427,7 +432,7 @@ export class KalElContentRepository implements ContentRepository {
       { length: Math.ceil(SITEMAP_PAGE_SIZE / INDEX_PAGE_SIZE) },
       (_, i) => start + i * INDEX_PAGE_SIZE,
     );
-    const first = await this.transport.read(kalelArticleListSchema, {
+    const first = await this.list(kalelArticleListSchema, {
       path: this.transport.sitePath('/articles'),
       query: { status: 'published', ...PUBLISHED_ORDER, limit: INDEX_PAGE_SIZE, offset: start },
       tags: [TAG.sitemap],
@@ -439,7 +444,7 @@ export class KalElContentRepository implements ContentRepository {
       offsets.slice(1).filter((offset) => offset < total),
       PARALLEL_READS,
       (offset) =>
-        this.transport.read(kalelArticleListSchema, {
+        this.list(kalelArticleListSchema, {
           path: this.transport.sitePath('/articles'),
           query: { status: 'published', ...PUBLISHED_ORDER, limit: INDEX_PAGE_SIZE, offset },
           tags: [TAG.sitemap],
@@ -475,7 +480,7 @@ export class KalElContentRepository implements ContentRepository {
     const { perPage, skip, offset } = windowOffsets(page, window);
     const base = { status: 'published', ...PUBLISHED_ORDER, ...query };
 
-    const direct = await this.transport.read(kalelArticleListSchema, {
+    const direct = await this.list(kalelArticleListSchema, {
       path: this.transport.sitePath('/articles'),
       query: { ...base, limit: Math.min(perPage, 100), offset },
       tags,
@@ -500,7 +505,7 @@ export class KalElContentRepository implements ContentRepository {
     let cursor: string | undefined;
     let exhausted = false;
     for (let walked = 0; walked < MAX_WALK_PAGES && collected.length < needed; walked += 1) {
-      const res = await this.transport.read(kalelArticleListSchema, {
+      const res = await this.list(kalelArticleListSchema, {
         path: this.transport.sitePath('/articles'),
         query: { ...base, limit: INDEX_PAGE_SIZE, ...(cursor ? { cursor } : {}) },
         tags,
@@ -555,12 +560,16 @@ export class KalElContentRepository implements ContentRepository {
     page: number,
     window?: ListWindow,
   ): Promise<Page<ArticleSummary> & { category: Category }> {
-    const category = (await answered(this.fetchCategories())).find((c) => c.slug === slug);
+    const category = (await this.fetchCategories()).find((c) => c.slug === slug);
     if (!category) throw ContentError.notFound(`category ${slug}`);
-    const win = await answered(
-      this.listWindow({ categoryId: category.id }, page, window, [categoryTag(slug)], REVALIDATE.category),
+    const win = await this.listWindow(
+      { categoryId: category.id },
+      page,
+      window,
+      [categoryTag(slug)],
+      REVALIDATE.category,
     );
-    return { ...this.toPage(await answered(this.summaries(win.items)), page, win), category };
+    return { ...this.toPage(await this.summaries(win.items), page, win), category };
   }
 
   async listCategories(): Promise<Category[]> {
@@ -582,7 +591,7 @@ export class KalElContentRepository implements ContentRepository {
     const items: KalElArticleSummary[] = [];
     let cursor: string | undefined;
     for (let walked = 0; walked < MAX_WALK_PAGES && items.length < n; walked += 1) {
-      const res = await this.transport.read(kalelArticleListSchema, {
+      const res = await this.list(kalelArticleListSchema, {
         path: this.transport.sitePath('/articles'),
         query: {
           status: 'published',
@@ -651,7 +660,7 @@ export class KalElContentRepository implements ContentRepository {
     let rows: KalElArticleSummary[] = [];
     let hasNext = false;
     for (let i = 0; i < Math.max(1, page); i += 1) {
-      const res = await this.transport.read(kalelArticleListSchema, {
+      const res = await this.list(kalelArticleListSchema, {
         path: this.transport.sitePath('/articles'),
         query: {
           status: 'published',
@@ -706,7 +715,7 @@ export class KalElContentRepository implements ContentRepository {
       ? { noStore: true as const }
       : { tags: [articleSlugTag(slug)], revalidate: REVALIDATE.article };
 
-    const filtered = await this.transport.read(kalelArticleListSchema, {
+    const filtered = await this.list(kalelArticleListSchema, {
       path: this.transport.sitePath('/articles'),
       query: { ...(preview ? {} : { status: 'published' }), slug, limit: 5 },
       ...cacheOpts,
@@ -734,8 +743,8 @@ export class KalElContentRepository implements ContentRepository {
         ...(options?.preview ? { noStore: true as const } : { tags: [articleTag(id)], revalidate: REVALIDATE.article }),
       });
       if (!options?.preview && dto.status !== 'published') return null;
-      // `answered`: the 404 below is the story's own, never its categories' or its media's.
-      return mapArticle(dto, await answered(this.contextFor(needsOfArticle(dto))))?.article ?? null;
+      // The 404 below is the story's own: its categories, its tags and its media go through `list`.
+      return mapArticle(dto, await this.contextFor(needsOfArticle(dto)))?.article ?? null;
     } catch (err) {
       if (!(err instanceof ContentError) || err.kind !== 'not_found') throw err;
       // Kal El's own 404 is the story gone. Without its error body, a proxy answered — Traefik's
@@ -747,7 +756,7 @@ export class KalElContentRepository implements ContentRepository {
 
   async getArticleBySlug(slug: string, options?: ReadOptions): Promise<Article | null> {
     if (!isValidSlug(slug)) return null;
-    const id = await answered(this.resolveIdBySlug(slug, options));
+    const id = await this.resolveIdBySlug(slug, options);
     if (!id) return null;
     return this.getArticleById(id, options);
   }
@@ -766,12 +775,11 @@ export class KalElContentRepository implements ContentRepository {
 
   // --------------------------------------------------------------- discovery
 
-  async countSitemapPages(): Promise<number> {
-    const probe = await this.transport.read(kalelArticleListSchema, {
+  async countSitemapPages(options?: FreshRead): Promise<number> {
+    const probe = await this.list(kalelArticleListSchema, {
       path: this.transport.sitePath('/articles'),
       query: { status: 'published', ...PUBLISHED_ORDER, limit: 1, offset: 0 },
-      tags: [TAG.sitemap],
-      revalidate: REVALIDATE.sitemap,
+      ...(options?.fresh ? { noStore: true } : { tags: [TAG.sitemap], revalidate: REVALIDATE.sitemap }),
     });
     const count = typeof probe.total === 'number' ? probe.total : (await this.articleIndex()).length;
     return Math.max(1, Math.ceil(count / SITEMAP_PAGE_SIZE));
@@ -850,7 +858,7 @@ export class KalElContentRepository implements ContentRepository {
   private async allTags(): Promise<DomainTag[]> {
     const byId = new Map<string, DomainTag>();
     for (let page = 0; page < MAX_TAG_PAGES; page += 1) {
-      const rows = await this.transport.read(z.array(kalelTagSchema), {
+      const rows = await this.list(z.array(kalelTagSchema), {
         path: this.transport.sitePath('/tags'),
         query: { limit: TAG_PAGE_SIZE, offset: page * TAG_PAGE_SIZE },
         tags: [TAG.taxonomy],
@@ -867,16 +875,15 @@ export class KalElContentRepository implements ContentRepository {
    * Recent articles, for the RSS feed and the Google News sitemap. Paginated because Kal
    * El caps `limit` at 100; stops at the first page wholly older than the cutoff.
    */
-  async listRecentNews(since: Date, limit: number): Promise<ArticleSummary[]> {
+  async listRecentNews(since: Date, limit: number, options?: FreshRead): Promise<ArticleSummary[]> {
     const collected: ArticleSummary[] = [];
     let cursor: string | undefined;
 
     for (let page = 0; page < MAX_NEWS_PAGES && collected.length < limit; page += 1) {
-      const res = await this.transport.read(kalelArticleListSchema, {
+      const res = await this.list(kalelArticleListSchema, {
         path: this.transport.sitePath('/articles'),
         query: { status: 'published', ...PUBLISHED_ORDER, limit: INDEX_PAGE_SIZE, ...(cursor ? { cursor } : {}) },
-        tags: [TAG.news],
-        revalidate: REVALIDATE.news,
+        ...(options?.fresh ? { noStore: true } : { tags: [TAG.news], revalidate: REVALIDATE.news }),
       });
 
       const items = await this.summaries(res.items);
@@ -921,14 +928,25 @@ export class KalElContentRepository implements ContentRepository {
       });
       return { mimeType: row.mimeType, filename: row.filename };
     } catch (err) {
-      if (err instanceof ContentError && err.kind === 'not_found') return null;
-      throw err;
+      if (!(err instanceof ContentError) || err.kind !== 'not_found') throw err;
+      // As for a story: only Kal El's own 404 says the image is gone.
+      if (err.detail === undefined) throw outOfReach(err);
+      return null;
     }
   }
 
-  /** Raw media bytes, streamed by `/media/[id]`. */
+  /**
+   * Raw media bytes, streamed by `/media/[id]`. A proxy's 404 is thrown as the outage it is:
+   * passed on, Cloudflare kept it for minutes and the cover was gone from the page and from
+   * the share card meanwhile.
+   */
   async mediaBytes(mediaId: string, signal?: AbortSignal): Promise<Response> {
-    return this.transport.readBytes(this.transport.sitePath(`/media/${mediaId}/file`), signal);
+    const path = this.transport.sitePath(`/media/${mediaId}/file`);
+    const res = await this.transport.readBytes(path, signal);
+    if (res.status === 404 && (await this.transport.ownError(res)) === undefined) {
+      throw outOfReach(ContentError.notFound(path));
+    }
+    return res;
   }
 
   // ------------------------------------------------------- revalidation help

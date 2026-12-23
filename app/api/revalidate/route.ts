@@ -16,10 +16,11 @@ import { MemoryNonceStore, verifyWebhook } from '@mn/content/security/webhook';
 import type { KalElArticlePublishedPayload } from '@mn/content/kalel/dto';
 
 import { optional, repo } from '../../../lib/content';
+import { expireDiscoveryFiles } from '../../../lib/discovery-files';
 import { announce, worthAnnouncing } from '../../../lib/indexnow';
 import { correlationId, logger } from '../../../lib/logger';
 import { seoContext } from '../../../lib/seo-context';
-import { markCategoriesStale, markNewestArticlesStale } from '../../../lib/sitemap-cache';
+import { markAuthorsStale, markCategoriesStale, markNewestArticlesStale } from '../../../lib/sitemap-cache';
 
 /**
  * Kal El publication webhook.
@@ -114,9 +115,14 @@ export async function POST(request: Request): Promise<Response> {
   for (const tag of tags) revalidateTag(tag);
   // The child sitemaps keep their own cache, which tags do not reach (lib/sitemap-cache.ts):
   // the file a new story lands in stops being fresh, and its next request renders it again;
-  // so does the categories file, which a desk's first story brings the desk back to.
+  // so do the categories and the authors files, which a first story brings its desk and its
+  // author back to.
   markNewestArticlesStale();
   markCategoriesStale();
+  markAuthorsStale();
+  // So do the sitemap index, the news sitemap and the feed (lib/discovery-files.ts), except
+  // that their next request waits for the new list: Google News reads it for this story.
+  expireDiscoveryFiles();
 
   // Bing and the other IndexNow engines hear of a fresh story now, not at their next crawl
   // (`worthAnnouncing`: never the archive an import rewrites). After the response, so the

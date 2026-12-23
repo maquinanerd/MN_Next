@@ -25,6 +25,12 @@ export interface MediaSource {
   upstream: Response & { body: ReadableStream<Uint8Array> };
 }
 
+/** For a moment only: an error an edge kept would outlive the outage it came from. */
+export function unavailable(status: 502 | 503): NextResponse {
+  const reason = status === 503 ? 'Not configured' : 'Upstream unavailable';
+  return new NextResponse(reason, { status, headers: { 'cache-control': 'no-store' } });
+}
+
 /** The image's bytes and recorded type, or the response that says why not. */
 export async function mediaSource(id: string, signal: AbortSignal, cid: string): Promise<MediaSource | NextResponse> {
   const parsed = idSchema.safeParse(id);
@@ -33,7 +39,7 @@ export async function mediaSource(id: string, signal: AbortSignal, cid: string):
   try {
     serverEnv();
   } catch {
-    return new NextResponse('Not configured', { status: 503 });
+    return unavailable(503);
   }
 
   const repository = new KalElContentRepository();
@@ -43,7 +49,7 @@ export async function mediaSource(id: string, signal: AbortSignal, cid: string):
     meta = await repository.getMedia(parsed.data);
   } catch (err) {
     logger.warn('media.metadata-failed', { correlationId: cid, mediaId: parsed.data, error: String(err) });
-    return new NextResponse('Upstream unavailable', { status: 502 });
+    return unavailable(502);
   }
   if (!meta) return new NextResponse('Not found', { status: 404 });
 
@@ -57,13 +63,11 @@ export async function mediaSource(id: string, signal: AbortSignal, cid: string):
     upstream = await repository.mediaBytes(parsed.data, signal);
   } catch (err) {
     logger.warn('media.fetch-failed', { correlationId: cid, mediaId: parsed.data, error: String(err) });
-    return new NextResponse('Upstream unavailable', { status: 502 });
+    return unavailable(502);
   }
 
   if (!upstream.ok || !upstream.body) {
-    return new NextResponse(upstream.status === 404 ? 'Not found' : 'Upstream unavailable', {
-      status: upstream.status === 404 ? 404 : 502,
-    });
+    return upstream.status === 404 ? new NextResponse('Not found', { status: 404 }) : unavailable(502);
   }
 
   return { mimeType: meta.mimeType, upstream: upstream as MediaSource['upstream'] };
