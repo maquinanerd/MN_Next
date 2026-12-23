@@ -13,6 +13,14 @@ import type {
 } from './domain/types';
 
 /**
+ * A read answered by the CMS itself, past Next's data cache: for a caller with a cache of its
+ * own, where one more underneath only makes the answer older.
+ */
+export interface FreshRead {
+  fresh?: boolean;
+}
+
+/**
  * The contract every route consumes.
  *
  * Shaped like the site's URLs, not like the CMS: a page asks for "the article at
@@ -54,8 +62,8 @@ export interface ContentRepository {
    */
   listSitemap(kind: SitemapKind, cursor?: string): Promise<SitemapPage>;
   /** How many article sitemap files exist, so the index can declare all of them. */
-  countSitemapPages(): Promise<number>;
-  listRecentNews(since: Date, limit: number): Promise<ArticleSummary[]>;
+  countSitemapPages(options?: FreshRead): Promise<number>;
+  listRecentNews(since: Date, limit: number, options?: FreshRead): Promise<ArticleSummary[]>;
 
   listRedirects(): Promise<LegacyRedirect[]>;
 

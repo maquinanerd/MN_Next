@@ -3,9 +3,9 @@ import { ContentError, type ContentRepository } from '@mn/content';
 import { FixtureContentRepository } from '@mn/content/fixture/repository';
 import { setContentRepository } from '@mn/content/provider';
 
-import { GET as feed } from '../../app/feed.xml/route';
-import { GET as news } from '../../app/news-sitemap.xml/route';
-import { GET as index } from '../../app/sitemap.xml/route';
+import * as feedRoute from '../../app/feed.xml/route';
+import * as newsRoute from '../../app/news-sitemap.xml/route';
+import * as indexRoute from '../../app/sitemap.xml/route';
 import { expireDiscoveryFiles, feedFile, newsSitemapFile, sitemapIndexFile } from '../../lib/discovery-files';
 
 /**
@@ -15,18 +15,24 @@ import { expireDiscoveryFiles, feedFile, newsSitemapFile, sitemapIndexFile } fro
  * (docs/migration/DECISIONS.md §7.38).
  */
 
+const { GET: feed } = feedRoute;
+const { GET: news } = newsRoute;
+const { GET: index } = indexRoute;
+
 const fixture = new FixtureContentRepository();
 let failure: Error | null = null;
 let articleFiles = 10;
 let reads = 0;
+let options: unknown[] = [];
 
 const repo = new Proxy(fixture, {
   get(target, prop, receiver) {
     if (prop === 'listRecentNews' || prop === 'countSitemapPages') {
       return async (...args: Parameters<ContentRepository['listRecentNews']>) => {
         reads += 1;
+        options.push(args.at(-1));
         if (failure) throw failure;
-        return prop === 'countSitemapPages' ? articleFiles : target.listRecentNews(...args);
+        return prop === 'countSitemapPages' ? articleFiles : (target as ContentRepository).listRecentNews(...args);
       };
     }
     const value: unknown = Reflect.get(target, prop, receiver);
@@ -48,6 +54,7 @@ beforeEach(async () => {
   failure = null;
   articleFiles = 10;
   reads = 0;
+  options = [];
   setContentRepository(repo);
 });
 
@@ -110,6 +117,21 @@ describe.each(files)('$name', ({ get, item, seconds, type }) => {
   it('does not hide a bug of our own', async () => {
     failure = new TypeError('a mapper bug');
     await expect(get()).rejects.toThrow('a mapper bug');
+  });
+});
+
+describe('the three routes', () => {
+  it('are left to this cache: Next keeps no answer of theirs', () => {
+    // `next build` prerendered `/sitemap.xml` for its name alone, and kept it for an hour.
+    for (const route of [feedRoute, newsRoute, indexRoute]) {
+      expect(route.dynamic).toBe('force-dynamic');
+      expect(route).not.toHaveProperty('revalidate');
+    }
+  });
+
+  it('read the CMS itself, not the list Next has kept past its time', async () => {
+    for (const { get } of files) await get();
+    expect(options).toEqual([{ fresh: true }, { fresh: true }, { fresh: true }]);
   });
 });
 

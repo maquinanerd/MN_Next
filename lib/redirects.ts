@@ -1,5 +1,5 @@
 // The leaf module, not the package: it imports nothing, so the edge bundle stays this file.
-import { RESERVED_SEGMENTS, isEditoriaSlug } from '@mn/content/site';
+import { RESERVED_SEGMENTS, SECTION_PAGES, isEditoriaSlug } from '@mn/content/site';
 
 import legacyTable from '../data/legacy-redirects.json';
 
@@ -150,6 +150,8 @@ function renamedDesk(path: string): string | null {
   const base = RENAMED_DESK_REDIRECTS[match[1]] ?? '/';
   const rest = match[2];
   const paged = /^\/page\/(\d{1,4})$/.exec(rest);
+  // Page 1 is the listing itself: straight there, not through `/cinema/page/1`.
+  if (paged && Number(paged[1]) <= 1) return base;
   if (paged) return base === '/' ? `/page/${paged[1]}` : base.startsWith('/tag/') ? base : `${base}${rest}`;
   // Only real editorias carry articles; the others lead to their landing page.
   return base === '/cinema' || base === '/series-e-tv' ? `${base}${rest}` : base;
@@ -186,7 +188,7 @@ export function legacyRedirect(pathname: string, searchParams: URLSearchParams):
     const known = TABLE.get(`/${category}`);
     if (known) return known;
     const to = safeInternalPath(renamedDeskRoot(`/${category}`));
-    const isPage = isEditoriaSlug(category) || RESERVED_SEGMENTS.has(category);
+    const isPage = isEditoriaSlug(category) || SECTION_PAGES.has(category);
     if (to && (to !== `/${category}` || isPage)) return { to, status: 301 };
   }
 
@@ -256,7 +258,9 @@ const FIRST_PAGE = /^\/(?:([a-z0-9-]+)\/)?page\/1$/;
 export function firstPageRedirect(pathname: string): string | null {
   const match = FIRST_PAGE.exec(pathname);
   if (!match) return null;
-  return match[1] ? `/${match[1]}` : '/';
+  if (!match[1]) return '/';
+  // Any other segment is a WordPress category: `legacyPermalinkCandidate` takes it in one hop.
+  return isEditoriaSlug(match[1]) || SECTION_PAGES.has(match[1]) ? `/${match[1]}` : null;
 }
 
 export function redirectTableSize(): number {

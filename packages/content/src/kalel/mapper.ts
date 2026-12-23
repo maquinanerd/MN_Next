@@ -438,7 +438,7 @@ function described(text: string | null | undefined): string {
 }
 
 function excerptFrom(dto: KalElArticleSummary): string {
-  return described(dto.excerpt ?? dto.dek);
+  return described(dto.excerpt) || described(dto.dek);
 }
 
 /** Room a search result gives a description before it truncates it. */

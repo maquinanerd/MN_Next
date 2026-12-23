@@ -4,6 +4,9 @@ import { repo } from '../../lib/content';
 import { serveDiscoveryFile, sitemapIndexFile } from '../../lib/discovery-files';
 import { seoContext } from '../../lib/seo-context';
 
+// Declared: Next prerenders a route of this name unless told not to, and would keep its answer.
+export const dynamic = 'force-dynamic';
+
 /**
  * Sitemap index.
  *
@@ -19,7 +22,7 @@ import { seoContext } from '../../lib/seo-context';
 export async function GET(): Promise<Response> {
   return serveDiscoveryFile(
     sitemapIndexFile,
-    () => repo().countSitemapPages(),
+    () => repo().countSitemapPages({ fresh: true }),
     (articlePages) => ({
       body: sitemapIndex(seoContext(), [
         ...Array.from({ length: articlePages }, (_, i) => `/sitemap/articles-${i + 1}.xml`),

@@ -29,6 +29,7 @@ import {
   windowOffsets,
   type ArticleRelations,
   type ContentRepository,
+  type FreshRead,
   type ListWindow,
 } from '../repository';
 import { RENAMED_DESKS } from '../site';
@@ -220,8 +221,8 @@ export class KalElContentRepository implements ContentRepository {
    *
    * A 404 for one is the CMS out of reach — a proxy answering for it, a wrong base URL —
    * never an empty one, and never "no such editoria", tag or story: that verdict takes a page
-   * out of the index, and belongs to a list that arrived without it. Every collection goes
-   * through here, so `not_found` leaves this repository only for one story, or for an editoria
+   * out of the index, and belongs to a list that arrived without it. Everything a page is
+   * built from goes through here, so `not_found` leaves this repository only for one story, or for an editoria
    * missing from a list that did arrive.
    */
   private async list<T extends z.ZodTypeAny>(schema: T, req: ReadRequest): Promise<z.infer<T>> {
@@ -774,12 +775,11 @@ export class KalElContentRepository implements ContentRepository {
 
   // --------------------------------------------------------------- discovery
 
-  async countSitemapPages(): Promise<number> {
+  async countSitemapPages(options?: FreshRead): Promise<number> {
     const probe = await this.list(kalelArticleListSchema, {
       path: this.transport.sitePath('/articles'),
       query: { status: 'published', ...PUBLISHED_ORDER, limit: 1, offset: 0 },
-      tags: [TAG.sitemap],
-      revalidate: REVALIDATE.sitemap,
+      ...(options?.fresh ? { noStore: true } : { tags: [TAG.sitemap], revalidate: REVALIDATE.sitemap }),
     });
     const count = typeof probe.total === 'number' ? probe.total : (await this.articleIndex()).length;
     return Math.max(1, Math.ceil(count / SITEMAP_PAGE_SIZE));
@@ -875,7 +875,7 @@ export class KalElContentRepository implements ContentRepository {
    * Recent articles, for the RSS feed and the Google News sitemap. Paginated because Kal
    * El caps `limit` at 100; stops at the first page wholly older than the cutoff.
    */
-  async listRecentNews(since: Date, limit: number): Promise<ArticleSummary[]> {
+  async listRecentNews(since: Date, limit: number, options?: FreshRead): Promise<ArticleSummary[]> {
     const collected: ArticleSummary[] = [];
     let cursor: string | undefined;
 
@@ -883,8 +883,7 @@ export class KalElContentRepository implements ContentRepository {
       const res = await this.list(kalelArticleListSchema, {
         path: this.transport.sitePath('/articles'),
         query: { status: 'published', ...PUBLISHED_ORDER, limit: INDEX_PAGE_SIZE, ...(cursor ? { cursor } : {}) },
-        tags: [TAG.news],
-        revalidate: REVALIDATE.news,
+        ...(options?.fresh ? { noStore: true } : { tags: [TAG.news], revalidate: REVALIDATE.news }),
       });
 
       const items = await this.summaries(res.items);

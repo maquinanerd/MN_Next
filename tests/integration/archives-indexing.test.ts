@@ -57,7 +57,8 @@ async function slugWithStories(kind: 'tags' | 'authors'): Promise<string> {
 
 const outages: { name: string; failure: Failure }[] = [
   { name: 'is failing', failure: () => ContentError.unavailable('Kal El GET /articles failed with 503') },
-  { name: 'broke its contract', failure: () => new TypeError('a mapper bug') },
+  { name: 'broke its contract', failure: () => ContentError.contract('Kal El /articles: items is missing') },
+  { name: 'is read by a bug of ours', failure: () => new TypeError('a mapper bug') },
 ];
 
 const surfaces = [

@@ -50,6 +50,34 @@ function repository(handler: Handler) {
   return { repo: new KalElContentRepository({ transport }), fetchImpl, logs };
 }
 
+describe('a fresh read', () => {
+  it('passes Next its data cache by for the story list, and only for it', async () => {
+    const { repo, fetchImpl } = repository(
+      (url) => taxonomyRoutes(url) ?? json({ items: [ARTICLE_SUMMARY], nextCursor: null, total: 1 }),
+    );
+    const caches = () => {
+      const seen = fetchImpl.mock.calls.map(([input, init]) => ({
+        list: new URL(String(input)).pathname.split('/').pop(),
+        noStore: init?.cache === 'no-store',
+      }));
+      fetchImpl.mockClear();
+      return { stories: seen.filter((c) => c.list === 'articles'), rest: seen.filter((c) => c.list !== 'articles') };
+    };
+
+    await repo.listRecentNews(new Date(0), 30, { fresh: true });
+    const news = caches();
+    expect(news.stories.map((c) => c.noStore)).toEqual([true]);
+    expect(news.rest.length).toBeGreaterThan(0);
+    expect(news.rest.every((c) => !c.noStore)).toBe(true);
+    await repo.countSitemapPages({ fresh: true });
+    expect(caches().stories.map((c) => c.noStore)).toEqual([true]);
+
+    await repo.listRecentNews(new Date(0), 30);
+    await repo.countSitemapPages();
+    expect(caches().stories.map((c) => c.noStore)).toEqual([false, false]);
+  });
+});
+
 describe('KalElContentRepository article resolution', () => {
   it('uses the slug filter when the CMS honours it', async () => {
     const seen: string[] = [];

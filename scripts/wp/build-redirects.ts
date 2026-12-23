@@ -66,7 +66,7 @@ const FLAGS = [
   },
 ];
 
-interface Entry {
+export interface Entry {
   from: string;
   to: string;
   status: number;
@@ -126,6 +126,31 @@ export class ArchiveExceptions {
     }
     return { entries: [...entries.values()], coveredByRule: covered.size, duplicates };
   }
+}
+
+const PRIORITY = { kalel: 3, csv: 2, wordpress: 1, table: 0 } as const;
+
+/**
+ * Removes the rules that close a loop — `/a` → `/b` in the table since the migration,
+ * `/b` → `/a` registered in Kal El since — dropping, of each loop, the rule of the least
+ * authoritative source. Returns the rules dropped.
+ */
+export function breakLoops(table: Map<string, Entry>): Entry[] {
+  const dropped: Entry[] = [];
+  for (const start of [...table.keys()]) {
+    const walked: Entry[] = [];
+    let entry = table.get(start);
+    while (entry && !walked.includes(entry)) {
+      walked.push(entry);
+      entry = table.get(normalise(entry.to));
+    }
+    if (!entry) continue;
+    const loop = walked.slice(walked.indexOf(entry));
+    const weakest = loop.reduce((a, b) => (PRIORITY[b.source] < PRIORITY[a.source] ? b : a));
+    table.delete(weakest.from);
+    dropped.push(weakest);
+  }
+  return dropped;
 }
 
 async function readCsv(file: string): Promise<Entry[]> {
@@ -298,7 +323,6 @@ async function main(): Promise<void> {
   // ---- validate, de-duplicate, detect conflicts -----------------------------
   const table = new Map<string, Entry>();
   const conflicts: { from: string; kept: string; dropped: string }[] = [];
-  const priority = { kalel: 3, csv: 2, wordpress: 1, table: 0 } as const;
 
   for (const entry of collected) {
     const from = normalise(entry.from);
@@ -323,19 +347,22 @@ async function main(): Promise<void> {
 
     // Two sources disagree about where one URL goes. The more authoritative wins and the
     // disagreement is reported — silently picking one is how a redirect map rots.
-    const winner = priority[entry.source] > priority[existing.source] ? { ...entry, from, to } : existing;
+    const winner = PRIORITY[entry.source] > PRIORITY[existing.source] ? { ...entry, from, to } : existing;
     const loser = winner === existing ? { ...entry, to } : existing;
     conflicts.push({ from, kept: `${winner.to} (${winner.source})`, dropped: `${loser.to} (${loser.source})` });
     table.set(from, winner);
     summary.counts.inc('conflicts');
   }
 
+  for (const { from, to, source } of breakLoops(table)) {
+    conflicts.push({ from, kept: 'none: it closed a loop', dropped: `${to} (${source})` });
+    summary.counts.inc('conflicts');
+  }
+
   // A chain (A→B, B→C) costs the reader two round trips and dilutes the signal.
   for (const [from, entry] of table) {
     const next = table.get(normalise(entry.to));
-    if (next && normalise(next.to) !== from) {
-      table.set(from, { ...entry, to: next.to });
-    }
+    if (next) table.set(from, { ...entry, to: next.to });
   }
 
   summary.counts.inc('kept', table.size);

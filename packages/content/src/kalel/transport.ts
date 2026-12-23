@@ -140,7 +140,7 @@ export function withDeadline<T>(work: Promise<T>, signal: AbortSignal): Promise<
  * reads; the same `/legado` request read 6 times on every visit.
  *
  * The same URL always gets the same id, so a portal log line (`kalel.read.error`,
- * `discovery.degraded`) still points at the read that failed. Nothing on Kal El's side
+ * `discovery.kept-copy`) still points at the read that failed. Nothing on Kal El's side
  * depends on it being unique: the CMS mints its own request id and does not record this
  * header. A `no-store` read never reaches the cache and keeps an id of its own per call.
  */

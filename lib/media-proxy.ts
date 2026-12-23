@@ -26,7 +26,7 @@ export interface MediaSource {
 }
 
 /** For a moment only: an error an edge kept would outlive the outage it came from. */
-function unavailable(status: 502 | 503): NextResponse {
+export function unavailable(status: 502 | 503): NextResponse {
   const reason = status === 503 ? 'Not configured' : 'Upstream unavailable';
   return new NextResponse(reason, { status, headers: { 'cache-control': 'no-store' } });
 }

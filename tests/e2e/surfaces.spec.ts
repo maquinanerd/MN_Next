@@ -552,6 +552,10 @@ test.describe('legacy URLs', () => {
 
   test('a bare tag slug redirects to its archive, every time', async ({ request }) => {
     await everyTime(request, '/netflix', 308, '/tag/netflix');
+    // The same archive as WordPress also spelled it: with its base, a parent, a page.
+    for (const path of ['/category/netflix', '/category/streaming/netflix/', '/netflix/page/2']) {
+      await everyTime(request, path, 308, '/tag/netflix');
+    }
   });
 
   test('page 1 of a listing goes to the listing itself, every time', async ({ request }) => {

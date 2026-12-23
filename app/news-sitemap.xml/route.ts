@@ -6,6 +6,9 @@ import { seoContext } from '../../lib/seo-context';
 
 const WINDOW_MS = 48 * 60 * 60 * 1000;
 
+// The copy is `lib/discovery-files.ts`, not Next: what Next keeps, it keeps through its mistakes.
+export const dynamic = 'force-dynamic';
+
 /**
  * Google News sitemap: last 48 hours, at most 1000 URLs, fresh for 5 minutes and read again
  * after every publication; kept through a CMS outage (`lib/discovery-files.ts`).
@@ -17,7 +20,7 @@ const WINDOW_MS = 48 * 60 * 60 * 1000;
 export async function GET(): Promise<Response> {
   return serveDiscoveryFile(
     newsSitemapFile,
-    () => repo().listRecentNews(new Date(Date.now() - WINDOW_MS), 1000),
+    () => repo().listRecentNews(new Date(Date.now() - WINDOW_MS), 1000, { fresh: true }),
     (items) => ({
       body: newsSitemap(seoContext(), items),
       headers: { 'content-type': 'application/xml; charset=utf-8' },

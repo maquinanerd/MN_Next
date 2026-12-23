@@ -21,7 +21,11 @@ import { createStaleCache, type StaleCache } from './stale-cache';
  * What is kept is what the CMS answered, not the file: the news sitemap applies its 48-hour
  * window on every request, so a copy that outlives an outage never presents old news as new.
  *
- * Rendered on request, not at build time, so a build no longer needs the CMS for them.
+ * Rendered on request (`dynamic = 'force-dynamic'` in each route), not at build time, so a build
+ * no longer needs the CMS for them. The story list is read past Next's data cache
+ * (`FreshRead`): in a route rendered on request that cache answers an expired list with the
+ * old one and renews it behind the answer, so a story unpublished without a webhook stayed in
+ * the feed for one more window, or for as long as nobody asked. This cache is the only one.
  */
 
 /** After a failed read, how long the copy — or, with none, the 503 — answers before the next try. */
@@ -66,7 +70,8 @@ export async function serveDiscoveryFile<T>(
   try {
     answer = await file.cache.get(file.label, read, { freshFor: () => file.seconds * 1000 });
   } catch (err) {
-    // Only an outage. A contract violation or a bug of our own is a 500, as on a page.
+    // Only an outage. With no copy, a contract violation or a bug of our own is a 500, as on a
+    // page; with one, the copy goes out and `discovery.kept-copy` is what says so.
     if (!isContentError(err) || err.kind !== 'unavailable') throw err;
     logger.error('discovery.unavailable', { label: file.label, correlationId: err.correlationId ?? null });
     return temporarilyUnavailable();

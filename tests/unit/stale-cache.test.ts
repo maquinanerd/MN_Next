@@ -231,4 +231,76 @@ describe('createStaleCache', () => {
     expect((await cache.get('a', produce, FRESH)).state).toBe('miss');
     expect((await cache.get('d', produce, FRESH)).state).toBe('fresh');
   });
+
+  describe('a change reported while a refresh is under way', () => {
+    /** A producer whose every call waits for its own release. */
+    function pending() {
+      const calls: ((v: string) => void)[] = [];
+      return { calls, produce: vi.fn(() => new Promise<string>((resolve) => calls.push(resolve))) };
+    }
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it('gives whoever asks after it a value read after it, one refresh at a time', async () => {
+      const { cache, clock: c } = setup({ staleWhileRevalidateMs: 0 });
+      await cache.get('a', async () => 'v0', FRESH);
+      c.advance(1_500);
+      const { calls, produce } = pending();
+      const before = cache.get('a', produce, FRESH);
+      await tick();
+      cache.expire('a');
+      const after = [cache.get('a', produce, FRESH), cache.get('a', produce, FRESH)];
+      await tick();
+      expect(produce).toHaveBeenCalledTimes(1);
+      calls[0]?.('before the story');
+      expect((await before).value).toBe('before the story');
+      await tick();
+      expect(produce).toHaveBeenCalledTimes(2);
+      calls[1]?.('with the story');
+      expect((await Promise.all(after)).map((r) => r.value)).toEqual(['with the story', 'with the story']);
+      expect(await cache.get('a', produce, FRESH)).toEqual({ value: 'with the story', state: 'fresh' });
+    });
+
+    it('does not take the outdated value for a fresh one, even with no copy before it', async () => {
+      const { cache } = setup({ staleWhileRevalidateMs: 0 });
+      const { calls, produce } = pending();
+      const first = cache.get('a', produce, FRESH);
+      await tick();
+      cache.expire('a');
+      calls[0]?.('before the story');
+      await first;
+      expect(await cache.get('a', async () => 'with the story', FRESH)).toEqual({
+        value: 'with the story',
+        state: 'miss',
+      });
+    });
+
+    it('still gets the new value when the outdated refresh fails', async () => {
+      const { cache } = setup({ staleWhileRevalidateMs: 0 });
+      let fail: (err: Error) => void = () => {};
+      const first = cache.get('a', () => new Promise<string>((_, reject) => (fail = reject)), FRESH);
+      const failed = expect(first).rejects.toThrow('cms down');
+      await tick();
+      cache.expire('a');
+      const after = cache.get('a', async () => 'with the story', FRESH);
+      fail(new Error('cms down'));
+      await failed;
+      expect((await after).value).toBe('with the story');
+    });
+
+    it('serves the outdated value once more under markStale, and refreshes behind it', async () => {
+      const { cache } = setup();
+      const { calls, produce } = pending();
+      const first = cache.get('a', produce, FRESH);
+      await tick();
+      cache.markStale('a');
+      calls[0]?.('before the story');
+      await first;
+      expect(await cache.get('a', async () => 'with the story', FRESH)).toEqual({
+        value: 'before the story',
+        state: 'stale',
+      });
+      await cache.idle();
+      expect((await cache.get('a', produce, FRESH)).value).toBe('with the story');
+    });
+  });
 });

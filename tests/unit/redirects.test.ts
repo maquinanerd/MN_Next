@@ -248,6 +248,20 @@ describe('firstPageRedirect', () => {
   it('sends page 1 of a listing to the listing itself', () => {
     expect(firstPageRedirect('/page/1')).toBe('/');
     expect(firstPageRedirect('/cinema/page/1')).toBe('/cinema');
+    expect(firstPageRedirect('/ofertas/page/1')).toBe('/ofertas');
+  });
+
+  it('leaves page 1 of an old category to the permalink, for one hop to its tag', () => {
+    expect(firstPageRedirect('/netflix/page/1')).toBeNull();
+    expect(legacyPermalinkCandidate('/netflix/page/1')).toBe('netflix');
+    expect(legacyRedirect('/filmes/page/1', new URLSearchParams())).toEqual({ to: '/cinema', status: 301 });
+  });
+
+  it('sends no category to a segment that is not a page', () => {
+    for (const segment of ['preview', 'media', 'api', 'tag', 'page', 'autor']) {
+      expect(legacyRedirect(`/category/${segment}`, new URLSearchParams()), segment).toBeNull();
+    }
+    expect(legacyRedirect('/category/ofertas', new URLSearchParams())).toEqual({ to: '/ofertas', status: 301 });
   });
 
   it('leaves every other page alone', () => {

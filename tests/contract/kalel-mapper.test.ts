@@ -339,12 +339,16 @@ describe('what the archive left in a story that is not the story', () => {
 
   it('drops the code fence a story was pasted in, from the text and from its description', () => {
     const fenced = [paragraph('```html'), paragraph('A ordem dos filmes de Star Wars.'), paragraph('```')];
-    const { body, seo } = story(fenced, {
-      excerpt: '```html',
-      seo: { ...ARTICLE.seo, metaDescription: '```html' },
-    });
+    const summary = { excerpt: '```html', seo: { ...ARTICLE.seo, metaDescription: '```html' } };
+    const { body, seo } = story(fenced, { ...summary, dek: null });
     expect(body).toHaveLength(1);
     expect(seo.description).toBe('A ordem dos filmes de Star Wars.');
+    // The dek, when the story has one, before its first paragraph — on the card too.
+    const withDek = story(fenced, { ...summary, dek: 'Da República ao Império.' });
+    expect([withDek.seo.description, withDek.excerpt]).toEqual([
+      'Da República ao Império.',
+      'Da República ao Império.',
+    ]);
     // A fence inside a sentence is the writer's.
     expect(story([paragraph('Use ```html no começo.')]).body).toHaveLength(1);
   });
